@@ -1,0 +1,116 @@
+[project]
+name = "massuni"
+dynamic = ["version"]
+requires-python = ">=3.15"
+
+[dependency-groups]
+dev = [
+    "coverage",
+    "mkdocstrings-python",
+    "poethepoet",
+    "pyfakefs",
+    "pytest",
+    "ruff",
+    "ty",
+    "zensical",
+]
+
+[tool.poe.tasks]
+format = { cmd = "ruff format .", help = "Reformat code with ruff" }
+format-check = { cmd = "ruff format --check .", help = "Check code formatting with ruff without changing files" }
+type-check = { cmd = "ty check", help = "Check types with ty" }
+type-fix = { cmd = "ty check --fix", help = "Apply automatic type fixes with ty" }
+test = { cmd = "pytest", help = "Run all tests with pytest" }
+
+[tool.poe.tasks.docs]
+help = "Build documentation into ./docs"
+sequence = [
+    { cmd = "zensical build --clean" },
+    { cmd = "touch docs/.nojekyll" },
+]
+
+[tool.poe.tasks.test-coverage]
+help = "Run all tests and report coverage"
+sequence = [
+    { cmd = "coverage run -m pytest" },
+    { cmd = "coverage report -m" },
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "massuni/__init__.py"
+
+[project.scripts]
+archive = "massuni.archive:main"
+calc = "massuni.calc:main"
+checksum = "massuni.checksum:main"
+compress = "massuni.compress:main"
+connect = "massuni.connect:main"
+connections = "massuni.connections:main"
+copy = "massuni.copy:main"
+count = "massuni.count:main"
+create = "massuni.create:main"
+echo = "massuni.echo:main"
+environment = "massuni.environment:main"
+expand = "massuni.expand:main"
+expr = "massuni.expr:main"
+false = "massuni.false:main"
+fetch = "massuni.fetch:main"
+filter = "massuni.filter:main"
+find = "massuni.find:main"
+flatten = "massuni.flatten:main"
+from = "massuni.from_cmd:main"
+from-csv = "massuni.from_csv:main"
+from-json = "massuni.from_json:main"
+go = "massuni.go:main"
+group = "massuni.group:main"
+head = "massuni.head:main"
+help = "massuni.help:main"
+interfaces = "massuni.interfaces:main"
+join = "massuni.join:main"
+link = "massuni.link:main"
+list = "massuni.list:main"
+logged-in = "massuni.logged_in:main"
+lookup = "massuni.lookup:main"
+map = "massuni.map:main"
+max = "massuni.max:main"
+mean = "massuni.mean:main"
+min = "massuni.min:main"
+monitor = "massuni.monitor:main"
+mounts = "massuni.mounts:main"
+move = "massuni.move:main"
+permit = "massuni.permit:main"
+processes = "massuni.processes:main"
+reach = "massuni.reach:main"
+read = "massuni.read:main"
+remove = "massuni.remove:main"
+replace = "massuni.replace:main"
+resolve = "massuni.resolve:main"
+run = "massuni.run:main"
+search = "massuni.search:main"
+select = "massuni.select:main"
+send = "massuni.send:main"
+seq = "massuni.seq:main"
+signal = "massuni.signal:main"
+sleep = "massuni.sleep:main"
+sort = "massuni.sort:main"
+space = "massuni.space:main"
+sum = "massuni.sum:main"
+system = "massuni.system:main"
+tail = "massuni.tail:main"
+test = "massuni.test:main"
+time = "massuni.time:main"
+to = "massuni.to:main"
+to-csv = "massuni.to_csv:main"
+to-json = "massuni.to_json:main"
+to-plain = "massuni.to_plain:main"
+to-table = "massuni.to_table:main"
+trace = "massuni.trace:main"
+true = "massuni.true:main"
+unique = "massuni.unique:main"
+usage = "massuni.usage:main"
+user = "massuni.user:main"
+which = "massuni.which:main"
