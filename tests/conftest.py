@@ -30,6 +30,13 @@ for _path in sorted(PACKAGE_DIR.glob("*.py")):
 _DIR_COUNTER = itertools.count()
 
 
+class _TtyStringIO(io.StringIO):
+    """A StringIO that claims to be a terminal."""
+
+    def isatty(self) -> bool:
+        return True
+
+
 def parse_table(stdout: str) -> list[dict[str, Any]]:
     header, _, body = stdout.partition("\n")
     assert header == "#table", f"expected #table header, got {header!r}"
@@ -45,11 +52,11 @@ def parse_scalar(stdout: str) -> Any:
 
 
 def run_cli(
-    name: str, args: Sequence[str] = (), stdin: str = ""
+    name: str, args: Sequence[str] = (), stdin: str = "", tty: bool = False
 ) -> tuple[int, str, str]:
     module_name = "from_cmd" if name == "from" else name.replace("-", "_")
     module = sys.modules[f"massuni.{module_name}"]
-    out = io.StringIO()
+    out: io.StringIO = _TtyStringIO() if tty else io.StringIO()
     err = io.StringIO()
     old_argv = sys.argv
     old_stdin = sys.stdin

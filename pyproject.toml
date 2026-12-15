@@ -21,6 +21,7 @@ format-check = { cmd = "ruff format --check .", help = "Check code formatting wi
 type-check = { cmd = "ty check", help = "Check types with ty" }
 type-fix = { cmd = "ty check --fix", help = "Apply automatic type fixes with ty" }
 test = { cmd = "pytest", help = "Run all tests with pytest" }
+build = { cmd = "uv build", help = "Build source and wheel distributions into ./dist" }
 
 [tool.poe.tasks.docs]
 help = "Build documentation into ./docs"

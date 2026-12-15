@@ -216,7 +216,15 @@ def test_from_csv(cli, table, data_dir) -> None:
 def test_to_dispatcher(cli, table) -> None:
     code, out, _ = cli("to", ["json"], stdin='#scalar\n"hi"\n')
     assert code == 0 and '"hi"' in out
+    code, out, _ = cli("to", ["table"], stdin='#table\n[{"a":1}]\n')
+    assert code == 0 and "a" in out and "1" in out
+    code, out, _ = cli("to", ["csv"], stdin='#table\n[{"a":1,"b":"x"}]\n')
+    assert code == 0 and out.splitlines() == ["a,b", "1,x"]
+    code, out, _ = cli("to", ["plain"], stdin='#table\n[{"name":"a"},{"name":"b"}]\n')
+    assert code == 0 and out == "a\nb\n"
     code, out, _ = cli("to", ["--help"])
+    assert code == 0 and "dispatch" in out
+    code, out, _ = cli("to", ["-h"])
     assert code == 0 and "dispatch" in out
     code, out, _ = cli("to", ["--version"])
     assert code == 0 and "to " in out
@@ -229,7 +237,11 @@ def test_to_dispatcher(cli, table) -> None:
 def test_from_dispatcher(cli, table) -> None:
     code, out, _ = cli("from", ["json"], stdin='[{"a": 1}]')
     assert code == 0 and table(out) == [{"a": 1}]
+    code, out, _ = cli("from", ["csv"], stdin="a,b\n1,2\n")
+    assert code == 0 and table(out) == [{"a": "1", "b": "2"}]
     code, out, _ = cli("from", ["--help"])
+    assert code == 0 and "dispatch" in out
+    code, out, _ = cli("from", ["-h"])
     assert code == 0 and "dispatch" in out
     code, out, _ = cli("from", ["--version"])
     assert code == 0 and "from " in out

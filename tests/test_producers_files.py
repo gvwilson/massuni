@@ -28,6 +28,7 @@ PRODUCERS = [
     "mounts",
     "logged-in",
     "checksum",
+    "monitor",
 ]
 
 
@@ -85,12 +86,20 @@ def test_find(cli, table, data_dir) -> None:
     code, out, _ = cli("find", [data_dir, "--type", "directory"])
     assert code == 0
     assert {row["path"] for row in table(out)} == {data_dir, f"{data_dir}/sub"}
+    code, out, _ = cli("find", [data_dir, "--type", "file"])
+    assert code == 0
+    file_rows = table(out)
+    assert file_rows and all(row["type"] == "file" for row in file_rows)
+    assert f"{data_dir}/notes.txt" in {row["path"] for row in file_rows}
+    assert f"{data_dir}/sub" not in {row["path"] for row in file_rows}
     code, out, _ = cli("find", [data_dir, "--name", "NESTED*", "--ignore-case"])
     assert code == 0 and [row["path"] for row in table(out)] == [
         f"{data_dir}/sub/nested.txt"
     ]
     code, out, _ = cli("find", ["--reverse", data_dir, "--type", "symlink"])
     assert code == 0 and len(table(out)) == 1
+    code, _, err = cli("find", [data_dir, "--type", "bogus"])
+    assert code == 2 and "invalid choice" in err
     code, _, err = cli("find", [f"{data_dir}/missing"])
     assert code == 2 and "find:" in err
 

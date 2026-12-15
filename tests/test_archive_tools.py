@@ -245,6 +245,36 @@ def test_expand_formats_and_options(cli, table, workdir) -> None:
         "expand", ["--format", "gzip", "--output", f"{workdir}/named", raw_gz_path]
     )
     assert code == 0 and table(out) == [{"path": f"{workdir}/named"}]
+    raw_bz_path = f"{workdir}/nobz"
+    with open(raw_bz_path, "wb") as handle:
+        handle.write(bz2.compress(b"more bz"))
+    code, out, _ = cli(
+        "expand",
+        ["--format", "bzip2", "--output", f"{workdir}/named_bz", raw_bz_path],
+    )
+    assert code == 0 and table(out) == [{"path": f"{workdir}/named_bz"}]
+    with open(f"{workdir}/named_bz", "rb") as handle:
+        assert handle.read() == b"more bz"
+    raw_xz_path = f"{workdir}/noxz"
+    with open(raw_xz_path, "wb") as handle:
+        handle.write(lzma.compress(b"more xz"))
+    code, out, _ = cli(
+        "expand",
+        ["--format", "xz", "--output", f"{workdir}/named_xz", raw_xz_path],
+    )
+    assert code == 0 and table(out) == [{"path": f"{workdir}/named_xz"}]
+    with open(f"{workdir}/named_xz", "rb") as handle:
+        assert handle.read() == b"more xz"
+    raw_zip_path = f"{workdir}/nozip"
+    with zipfile.ZipFile(raw_zip_path, "w") as zf:
+        zf.writestr("inside.txt", "zipped")
+    code, out, _ = cli(
+        "expand",
+        ["--format", "zip", "--output", f"{workdir}/named_zip", raw_zip_path],
+    )
+    assert code == 0 and table(out) == [{"path": f"{workdir}/named_zip/inside.txt"}]
+    with open(f"{workdir}/named_zip/inside.txt", "rb") as handle:
+        assert handle.read() == b"zipped"
 
 
 def test_expand_errors(cli, workdir) -> None:
@@ -265,6 +295,8 @@ def test_expand_errors(cli, workdir) -> None:
     assert code == 0 and "overwrite" in err
     code, _, err = cli("expand", ["--output", f"{workdir}/o", gz_path, gz_path])
     assert code == 2 and "single input" in err
+    code, _, err = cli("expand", ["--format", "bogus", gz_path])
+    assert code == 2 and "invalid choice" in err
     evil = f"{workdir}/evil.zip"
     with zipfile.ZipFile(evil, "w") as zf:
         zf.writestr("../escape", "bad")

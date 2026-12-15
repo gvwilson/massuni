@@ -383,6 +383,16 @@ def test_lookup_external_tools(monkeypatch, cli, table) -> None:
     code, out, _ = cli("lookup", ["--type", "MX", "example.com"])
     assert code == 0 and len(table(out)) >= 6
     assert table(out)[0]["value"] == "10 mx.example.com."
+    for rtype, expected_value in (
+        ("CNAME", "target.example.com"),
+        ("NS", "ns.example.com"),
+        ("PTR", "host.example.com"),
+    ):
+        code, out, err = cli("lookup", ["--type", rtype, "example.com"])
+        assert code == 0 and err == ""
+        rows = table(out)
+        assert rows and all(row["type"] == rtype for row in rows)
+        assert expected_value in {row["value"] for row in rows}
     code, _, err = cli("lookup", ["--type", "MX", "missing"])
     assert code == 0
 
