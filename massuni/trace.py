@@ -49,7 +49,7 @@ def _main() -> int:
         rows.append({"hop": hop, "host": host, "address": address, "times": times})
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0 if rows else 1
+    return utils.EXIT_SUCCESS if rows else utils.EXIT_FAILURE
 
 
 def main() -> None:

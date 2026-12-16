@@ -90,7 +90,7 @@ def _main() -> int:
         if os.path.lexists(args.output):
             if args.interactive:
                 if not utils.confirm(f"overwrite {args.output}?"):
-                    return 0
+                    return utils.EXIT_SUCCESS
             elif not args.force:
                 raise utils.ToolError(
                     f"destination exists: {args.output} (use --force)"
@@ -107,13 +107,13 @@ def _main() -> int:
             "path": written,
         }
         utils.emit([row], quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     if written is not None:
         utils.emit(written, quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     text = raw.decode(charset or "utf-8", errors="replace")
     utils.emit(text, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

@@ -18,7 +18,7 @@ def _main() -> int:
     data = utils.read_stdin()
     if not args.quiet:
         sys.stdout.write(utils.render(data, human=args.human) + "\n")
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

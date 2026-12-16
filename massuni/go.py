@@ -23,7 +23,7 @@ def _main() -> int:
     if not os.path.isdir(path):
         raise utils.ToolError(f"not a directory: {path}")
     utils.emit(os.path.realpath(path), quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

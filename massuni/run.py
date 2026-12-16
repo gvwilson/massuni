@@ -49,7 +49,7 @@ def _main() -> int:
             )
         except FileNotFoundError as exc:
             raise utils.ToolError(f"command not found: {command[0]}") from exc
-        return 0
+        return utils.EXIT_SUCCESS
     try:
         if args.timeout is not None:
             proc = subprocess.run(command, timeout=args.timeout, preexec_fn=preexec)
@@ -57,12 +57,12 @@ def _main() -> int:
             proc = subprocess.run(command, preexec_fn=preexec)
     except subprocess.TimeoutExpired as exc:
         sys.stderr.write(f"run: timed out after {args.timeout} seconds\n")
-        return 124
+        return utils.EXIT_TIMEOUT
     except FileNotFoundError as exc:
         raise utils.ToolError(f"command not found: {command[0]}") from exc
     code = proc.returncode
     if code < 0:
-        return 128 + (-code)
+        return utils.EXIT_SIGNAL_BASE + (-code)
     return code
 
 

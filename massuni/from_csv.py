@@ -18,7 +18,7 @@ def _main() -> int:
     text = utils.unwrap_text(utils.read_text_input(args.path))
     rows = utils.parse_csv_text(text)
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

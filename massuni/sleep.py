@@ -20,7 +20,7 @@ def _main() -> int:
             raise utils.DataError("sleep duration must not be negative")
     for seconds in args.seconds:
         time.sleep(seconds)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

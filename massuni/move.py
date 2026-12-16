@@ -57,7 +57,7 @@ def _main() -> int:
         moved.append({"path": target})
     moved = utils.maybe_reverse(moved, args.reverse)
     utils.emit(moved, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

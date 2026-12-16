@@ -26,7 +26,7 @@ def _main() -> int:
     out = [{field: row.get(field) for field in fields} for row in rows]
     out = utils.maybe_reverse(out, args.reverse)
     utils.emit(out, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

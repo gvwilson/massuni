@@ -167,10 +167,10 @@ def _main() -> int:
     raw = list(sys.argv[1:])
     if "--help" in raw:
         print(__doc__)
-        return 0
+        return utils.EXIT_SUCCESS
     if "--version" in raw:
         print(f"test {utils.VERSION}")
-        return 0
+        return utils.EXIT_SUCCESS
     tokens = [token for token in raw if token not in _SHARED_FLAGS]
     if not tokens:
         raise utils.DataError("missing test expression")
@@ -178,7 +178,7 @@ def _main() -> int:
     result = parser.parse_or()
     if parser.peek() is not None:
         raise utils.DataError(f"unexpected token in test expression: {parser.peek()}")
-    return 0 if result else 1
+    return utils.EXIT_SUCCESS if result else utils.EXIT_FAILURE
 
 
 def main() -> None:

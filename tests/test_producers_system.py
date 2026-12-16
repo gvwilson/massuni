@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from massuni import utils
+from massuni.utils import EXIT_ERROR, EXIT_SUCCESS
 
 system_module = importlib.import_module("massuni.system")
 user_module = importlib.import_module("massuni.user")
@@ -36,7 +37,7 @@ def test_processes(monkeypatch, cli, table) -> None:
 
     monkeypatch.setattr(utils, "run_command", fake_run)
     code, out, err = cli("processes")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     rows = table(out)
     assert rows[0] == {
         "pid": 1,
@@ -48,17 +49,17 @@ def test_processes(monkeypatch, cli, table) -> None:
     }
     assert rows[1]["command"] == "python app.py --flag"
     code, out, _ = cli("processes", ["--reverse"])
-    assert code == 0 and table(out)[0]["pid"] == 42
+    assert code == EXIT_SUCCESS and table(out)[0]["pid"] == 42
     monkeypatch.setattr(
         utils, "run_command", lambda argv: fake_proc(returncode=1, stderr="ps failed")
     )
     code, _, err = cli("processes")
-    assert code == 2 and "ps failed" in err
+    assert code == EXIT_ERROR and "ps failed" in err
     monkeypatch.setattr(
         utils, "run_command", lambda argv: fake_proc(returncode=1, stderr="")
     )
     code, _, err = cli("processes")
-    assert code == 2 and "ps failed" in err
+    assert code == EXIT_ERROR and "ps failed" in err
 
 
 def test_space(monkeypatch, cli, table) -> None:
@@ -70,7 +71,7 @@ def test_space(monkeypatch, cli, table) -> None:
     )
     monkeypatch.setattr(utils, "run_command", lambda argv: fake_proc(stdout=df_output))
     code, out, err = cli("space")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     rows = table(out)
     assert rows == [
         {
@@ -82,12 +83,12 @@ def test_space(monkeypatch, cli, table) -> None:
         }
     ]
     code, out, _ = cli("space", ["--reverse", "/mnt"])
-    assert code == 0 and len(table(out)) == 1
+    assert code == EXIT_SUCCESS and len(table(out)) == 1
     monkeypatch.setattr(
         utils, "run_command", lambda argv: fake_proc(returncode=1, stderr="df failed")
     )
     code, _, err = cli("space")
-    assert code == 2 and "df failed" in err
+    assert code == EXIT_ERROR and "df failed" in err
 
 
 def test_system(monkeypatch, cli, table) -> None:
@@ -102,7 +103,7 @@ def test_system(monkeypatch, cli, table) -> None:
         lambda argv: fake_proc(stdout="{ sec = 1000, usec = 0 }"),
     )
     code, out, err = cli("system")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     row = table(out)[0]
     assert row == {
         "os": "Darwin",
@@ -113,9 +114,9 @@ def test_system(monkeypatch, cli, table) -> None:
     }
     monkeypatch.setattr(system_module.platform, "system", lambda: "Other")
     code, out, _ = cli("system")
-    assert code == 0 and table(out)[0]["uptime"] is None
+    assert code == EXIT_SUCCESS and table(out)[0]["uptime"] is None
     code, _, err = cli("system", ["--bogus"])
-    assert code == 2 and "unrecognized arguments" in err
+    assert code == EXIT_ERROR and "unrecognized arguments" in err
 
 
 def test_user(monkeypatch, cli, table) -> None:
@@ -134,7 +135,7 @@ def test_user(monkeypatch, cli, table) -> None:
 
     monkeypatch.setattr(user_module.grp, "getgrgid", get_group)
     code, out, err = cli("user")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     assert table(out) == [
         {
             "name": "alice",
@@ -144,31 +145,31 @@ def test_user(monkeypatch, cli, table) -> None:
         }
     ]
     code, _, err = cli("user", ["--bogus"])
-    assert code == 2 and "unrecognized arguments" in err
+    assert code == EXIT_ERROR and "unrecognized arguments" in err
 
 
 def test_time(monkeypatch, cli, table) -> None:
     monkeypatch.setattr(time_module.time, "time", lambda: 1700000000.0)
     code, out, err = cli("time")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     row = table(out)[0]
     assert row["epoch"] == 1700000000
     assert row["utc"].endswith("+00:00")
     assert "T" in row["now"]
     code, _, err = cli("time", ["--bogus"])
-    assert code == 2 and "unrecognized arguments" in err
+    assert code == EXIT_ERROR and "unrecognized arguments" in err
 
 
 def test_environment(monkeypatch, cli, table) -> None:
     monkeypatch.setenv("JEFF_TEST_VARIABLE", "hello")
     code, out, err = cli("environment")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     rows = table(out)
     assert {"name": "JEFF_TEST_VARIABLE", "value": "hello"} in rows
     code, out, _ = cli("environment", ["--reverse"])
-    assert code == 0 and len(table(out)) >= 2
+    assert code == EXIT_SUCCESS and len(table(out)) >= 2
     code, _, err = cli("environment", ["--bogus"])
-    assert code == 2 and "unrecognized arguments" in err
+    assert code == EXIT_ERROR and "unrecognized arguments" in err
 
 
 def test_interfaces_ifconfig(monkeypatch, cli, table) -> None:
@@ -184,7 +185,7 @@ def test_interfaces_ifconfig(monkeypatch, cli, table) -> None:
     )
     monkeypatch.setattr(utils, "run_command", lambda argv: fake_proc(stdout=sample))
     code, out, err = cli("interfaces")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     rows = table(out)
     assert [row["name"] for row in rows] == ["lo0", "lo0", "en0", "gif0"]
     assert rows[0] == {
@@ -197,7 +198,7 @@ def test_interfaces_ifconfig(monkeypatch, cli, table) -> None:
     assert rows[2]["state"] == "inactive"
     assert rows[3]["address"] is None
     code, out, _ = cli("interfaces", ["--reverse"])
-    assert code == 0 and table(out)[0]["name"] == "gif0"
+    assert code == EXIT_SUCCESS and table(out)[0]["name"] == "gif0"
 
 
 def test_interfaces_ip_fallback_and_error(monkeypatch, cli, table) -> None:
@@ -215,7 +216,7 @@ def test_interfaces_ip_fallback_and_error(monkeypatch, cli, table) -> None:
 
     monkeypatch.setattr(utils, "run_command", fake_run)
     code, out, err = cli("interfaces")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     rows = table(out)
     assert [row["name"] for row in rows] == ["eth0", "eth0", "lo"]
     assert rows[0]["mac"] == "aa:bb:cc:dd:ee:ff"
@@ -228,7 +229,7 @@ def test_interfaces_ip_fallback_and_error(monkeypatch, cli, table) -> None:
 
     monkeypatch.setattr(utils, "run_command", fail_run)
     code, _, err = cli("interfaces")
-    assert code == 2 and "ip failed" in err
+    assert code == EXIT_ERROR and "ip failed" in err
 
 
 def test_connections_netstat(monkeypatch, cli, table) -> None:
@@ -242,7 +243,7 @@ def test_connections_netstat(monkeypatch, cli, table) -> None:
     )
     monkeypatch.setattr(utils, "run_command", lambda argv: fake_proc(stdout=sample))
     code, out, err = cli("connections")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     rows = table(out)
     assert rows == [
         {
@@ -259,7 +260,7 @@ def test_connections_netstat(monkeypatch, cli, table) -> None:
         },
     ]
     code, out, _ = cli("connections", ["--reverse"])
-    assert code == 0 and table(out)[0]["protocol"] == "udp4"
+    assert code == EXIT_SUCCESS and table(out)[0]["protocol"] == "udp4"
 
 
 def test_connections_ss_fallback_and_error(monkeypatch, cli, table) -> None:
@@ -277,7 +278,7 @@ def test_connections_ss_fallback_and_error(monkeypatch, cli, table) -> None:
 
     monkeypatch.setattr(utils, "run_command", fake_run)
     code, out, err = cli("connections")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     assert table(out) == [
         {
             "protocol": "tcp",
@@ -294,7 +295,7 @@ def test_connections_ss_fallback_and_error(monkeypatch, cli, table) -> None:
 
     monkeypatch.setattr(utils, "run_command", fail_run)
     code, _, err = cli("connections")
-    assert code == 2 and "ss failed" in err
+    assert code == EXIT_ERROR and "ss failed" in err
 
 
 def test_mounts(monkeypatch, cli, table) -> None:
@@ -305,7 +306,7 @@ def test_mounts(monkeypatch, cli, table) -> None:
     )
     monkeypatch.setattr(utils, "run_command", lambda argv: fake_proc(stdout=sample))
     code, out, err = cli("mounts")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     rows = table(out)
     assert rows[0] == {
         "device": "/dev/disk3s1",
@@ -320,14 +321,14 @@ def test_mounts(monkeypatch, cli, table) -> None:
         "options": "rw,relatime",
     }
     code, out, _ = cli("mounts", ["--reverse"])
-    assert code == 0 and table(out)[0]["fstype"] == "ext4"
+    assert code == EXIT_SUCCESS and table(out)[0]["fstype"] == "ext4"
     monkeypatch.setattr(
         utils,
         "run_command",
         lambda argv: fake_proc(returncode=1, stderr="mount failed"),
     )
     code, _, err = cli("mounts")
-    assert code == 2 and "mount failed" in err
+    assert code == EXIT_ERROR and "mount failed" in err
 
 
 def test_logged_in(monkeypatch, cli, table) -> None:
@@ -336,7 +337,7 @@ def test_logged_in(monkeypatch, cli, table) -> None:
     )
     monkeypatch.setattr(utils, "run_command", lambda argv: fake_proc(stdout=sample))
     code, out, err = cli("logged-in")
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     rows = table(out)
     assert rows[0]["user"] == "alice"
     assert rows[0]["tty"] == "pts/0"
@@ -346,9 +347,9 @@ def test_logged_in(monkeypatch, cli, table) -> None:
     assert rows[1]["host"] is None
     assert "T15:16:00" in rows[1]["since"]
     code, out, _ = cli("logged-in", ["--reverse"])
-    assert code == 0 and table(out)[0]["user"] == "bob"
+    assert code == EXIT_SUCCESS and table(out)[0]["user"] == "bob"
     monkeypatch.setattr(
         utils, "run_command", lambda argv: fake_proc(returncode=1, stderr="who failed")
     )
     code, _, err = cli("logged-in")
-    assert code == 2 and "who failed" in err
+    assert code == EXIT_ERROR and "who failed" in err

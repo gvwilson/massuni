@@ -17,7 +17,7 @@ def _main() -> int:
     data = utils.read_stdin()
     if not args.quiet:
         sys.stdout.write(utils.to_json_text(data))
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

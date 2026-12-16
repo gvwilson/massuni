@@ -25,7 +25,7 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     if args.path is None:
         raise utils.DataError("missing path")
     path = args.path
@@ -35,7 +35,7 @@ def _main() -> int:
     target = os.readlink(path) if os.path.islink(path) else None
     rows = [{"path": path, "canonical": canonical, "target": target}]
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

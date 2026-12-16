@@ -15,7 +15,7 @@ def _main() -> int:
     parser.add_argument("words", nargs="*", help="words to join with spaces")
     args = parser.parse_args()
     utils.emit(" ".join(args.words), quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

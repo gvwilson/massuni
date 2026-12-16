@@ -28,6 +28,14 @@ from . import __version__ as VERSION
 
 BYTE_FIELDS = frozenset({"size", "used", "available", "bytes", "total", "free"})
 
+# Exit statuses shared by all tools.
+EXIT_SUCCESS = 0
+EXIT_FAILURE = 1
+EXIT_ERROR = 2
+EXIT_TIMEOUT = 124
+EXIT_INTERRUPTED = 130
+EXIT_SIGNAL_BASE = 128
+
 
 class ToolError(Exception):
     """An expected, user-facing error."""
@@ -410,19 +418,19 @@ def run_tool(main: Callable[[], int | None]) -> None:
             sys.stdout = open(os.devnull, "w", encoding="utf-8")
         except OSError:
             pass
-        raise SystemExit(0)
+        raise SystemExit(EXIT_SUCCESS)
     except KeyboardInterrupt:
-        raise SystemExit(130)
+        raise SystemExit(EXIT_INTERRUPTED)
     except ToolError as exc:
         print(f"{prog}: {exc}", file=sys.stderr)
-        raise SystemExit(2)
+        raise SystemExit(EXIT_ERROR)
     except OSError as exc:
         detail = exc.strerror or str(exc)
         if exc.filename:
             detail = f"{detail}: {exc.filename}"
         print(f"{prog}: {detail}", file=sys.stderr)
-        raise SystemExit(2)
-    raise SystemExit(0 if code is None else code)
+        raise SystemExit(EXIT_ERROR)
+    raise SystemExit(EXIT_SUCCESS if code is None else code)
 
 
 # ---------------------------------------------------------------------------

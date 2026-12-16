@@ -18,7 +18,7 @@ def _main() -> int:
     values = utils.numeric_values(rows, args.field)
     result = (sum(values) / len(values)) if values else None
     utils.emit(result, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

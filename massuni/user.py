@@ -27,7 +27,7 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     pw = pwd.getpwuid(os.getuid())
     gid = pw.pw_gid
     group_ids = [gid] + [item for item in os.getgroups() if item != gid]
@@ -39,7 +39,7 @@ def _main() -> int:
             names.append(str(group_id))
     row = {"name": pw.pw_name, "uid": pw.pw_uid, "gid": gid, "groups": names}
     utils.emit([row], quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

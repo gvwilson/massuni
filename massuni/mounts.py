@@ -70,14 +70,14 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     proc = utils.run_command(["mount"])
     if proc.returncode != 0:
         raise utils.ToolError(proc.stderr.strip() or "mount failed")
     rows = _parse(proc.stdout)
     rows = utils.maybe_reverse(rows, args.reverse)  # type: ignore[arg-type]
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

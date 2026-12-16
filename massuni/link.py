@@ -27,7 +27,7 @@ def _main() -> int:
     if os.path.lexists(linkname):
         if args.interactive:
             if not utils.confirm(f"overwrite {linkname}?"):
-                return 0
+                return utils.EXIT_SUCCESS
         elif not args.force:
             raise utils.ToolError(f"destination exists: {linkname} (use --force)")
         if os.path.isdir(linkname) and not os.path.islink(linkname):
@@ -41,7 +41,7 @@ def _main() -> int:
         kind = "hard"
     rows = [{"path": linkname, "target": args.target, "type": kind}]
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

@@ -21,7 +21,7 @@ def _main() -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise utils.DataError("calc expression did not produce a number")
     utils.emit(value, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

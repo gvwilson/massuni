@@ -19,7 +19,7 @@ def _main() -> int:
         " ".join(args.expression), None, ignore_case=args.ignore_case
     )
     utils.emit(value, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

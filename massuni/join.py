@@ -49,7 +49,7 @@ def _main() -> int:
         used.add(target)
     if not left_columns or not right_columns:
         utils.emit([], quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     index: dict[object, list[dict[str, object]]] = {}
     for row in right:
         key = tuple(
@@ -69,7 +69,7 @@ def _main() -> int:
             out.append(merged)
     out = utils.maybe_reverse(out, args.reverse)
     utils.emit(out, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

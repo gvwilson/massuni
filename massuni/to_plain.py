@@ -19,7 +19,7 @@ def _main() -> int:
     data = utils.read_stdin()
     if not args.quiet:
         sys.stdout.write(utils.to_plain_text(data, field=args.field))
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

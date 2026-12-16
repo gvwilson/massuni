@@ -28,7 +28,7 @@ def _main() -> int:
     else:
         data = value
     utils.emit(data, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

@@ -40,7 +40,7 @@ def _main() -> int:
         removed.append({"path": path})
     removed = utils.maybe_reverse(removed, args.reverse)
     utils.emit(removed, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

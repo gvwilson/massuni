@@ -25,7 +25,7 @@ def _main() -> int:
         rows.append({"name": name, "path": path})
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 1 if missing else 0
+    return utils.EXIT_FAILURE if missing else utils.EXIT_SUCCESS
 
 
 def main() -> None:

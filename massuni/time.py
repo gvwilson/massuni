@@ -25,12 +25,12 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     local = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     utc = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     row = {"now": local, "utc": utc, "epoch": int(time.time())}
     utils.emit([row], quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

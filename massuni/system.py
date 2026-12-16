@@ -48,7 +48,7 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     row = {
         "os": platform.system(),
         "kernel": platform.release(),
@@ -57,7 +57,7 @@ def _main() -> int:
         "uptime": _uptime(),
     }
     utils.emit([row], quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

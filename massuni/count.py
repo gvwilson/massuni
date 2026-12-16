@@ -20,7 +20,7 @@ def _main() -> int:
     rows = utils.as_rows(utils.read_stdin())
     if args.field is None:
         utils.emit(len(rows), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     if rows and args.field not in utils.columns_of(rows):
         raise utils.DataError(f"no such field: {args.field}")
     counts: dict[object, int] = {}
@@ -45,7 +45,7 @@ def _main() -> int:
     )
     out = utils.maybe_reverse(out, args.reverse)
     utils.emit(out, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

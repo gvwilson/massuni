@@ -7,6 +7,7 @@ import json
 import pytest
 
 from massuni import utils
+from massuni.utils import EXIT_ERROR, EXIT_SUCCESS
 
 
 def test_wire_protocol_roundtrip() -> None:
@@ -144,108 +145,108 @@ def test_expression_language() -> None:
 
 def test_to_table_renders_table_and_scalar(cli) -> None:
     code, out, err = cli("to-table", stdin='#table\n[{"a":1,"b":"x"}]\n')
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     assert "a" in out and "b" in out and "x" in out
     code, out, _ = cli("to-table", stdin="#scalar\n42\n")
-    assert code == 0 and out.strip() == "42"
+    assert code == EXIT_SUCCESS and out.strip() == "42"
     code, out, _ = cli("to-table", ["--human"], stdin='#table\n[{"size":2048}]\n')
     assert "2.0K" in out
     code, out, _ = cli("to-table", ["--quiet"], stdin='#table\n[{"a":1}]\n')
-    assert code == 0 and out == ""
+    assert code == EXIT_SUCCESS and out == ""
     code, _, err = cli("to-table", stdin="not data")
-    assert code == 2 and "to-table:" in err
+    assert code == EXIT_ERROR and "to-table:" in err
 
 
 def test_to_json_and_to_csv(cli) -> None:
     code, out, err = cli("to-json", stdin='#table\n[{"a":1}]\n')
-    assert code == 0 and err == ""
+    assert code == EXIT_SUCCESS and err == ""
     assert json.loads(out) == [{"a": 1}]
     code, out, _ = cli("to-csv", stdin='#table\n[{"a":1,"b":"x"}]\n')
-    assert code == 0 and out.splitlines() == ["a,b", "1,x"]
+    assert code == EXIT_SUCCESS and out.splitlines() == ["a,b", "1,x"]
     code, out, _ = cli("to-csv", stdin='#scalar\n"hi"\n')
-    assert code == 0 and out == "hi\n"
+    assert code == EXIT_SUCCESS and out == "hi\n"
     code, _, err = cli("to-json", stdin="#table\nbad")
-    assert code == 2 and "invalid data" in err
+    assert code == EXIT_ERROR and "invalid data" in err
 
 
 def test_to_plain(cli) -> None:
     code, out, _ = cli("to-plain", stdin='#table\n[{"name":"a"},{"name":"b"}]\n')
-    assert code == 0 and out == "a\nb\n"
+    assert code == EXIT_SUCCESS and out == "a\nb\n"
     code, out, _ = cli("to-plain", ["--field", "b"], stdin='#table\n[{"a":1,"b":2}]\n')
-    assert code == 0 and out == "2\n"
+    assert code == EXIT_SUCCESS and out == "2\n"
     code, out, _ = cli("to-plain", stdin='#scalar\n"hello"\n')
-    assert code == 0 and out == "hello\n"
+    assert code == EXIT_SUCCESS and out == "hello\n"
     code, _, err = cli("to-plain", stdin='#table\n[{"a":1,"b":2}]\n')
-    assert code == 2 and "needs --field" in err
+    assert code == EXIT_ERROR and "needs --field" in err
     code, _, err = cli("to-plain", ["--field", "nope"], stdin='#table\n[{"a":1}]\n')
-    assert code == 2 and "no such field" in err
+    assert code == EXIT_ERROR and "no such field" in err
 
 
 def test_from_json(cli, table, scalar, data_dir) -> None:
     code, out, _ = cli("from-json", stdin='[{"a": 1}]')
-    assert code == 0 and table(out) == [{"a": 1}]
+    assert code == EXIT_SUCCESS and table(out) == [{"a": 1}]
     code, out, _ = cli("from-json", stdin='{"a": 1}')
-    assert code == 0 and scalar(out) == {"a": 1}
+    assert code == EXIT_SUCCESS and scalar(out) == {"a": 1}
     code, out, _ = cli("from-json", [f"{data_dir}/data.json"])
-    assert code == 0 and scalar(out)["total"] == 2
+    assert code == EXIT_SUCCESS and scalar(out)["total"] == 2
     code, out, _ = cli("from-json", stdin='#scalar\n"[1, 2]"\n')
-    assert code == 0 and scalar(out) == [1, 2]
+    assert code == EXIT_SUCCESS and scalar(out) == [1, 2]
     code, out, _ = cli(
         "from-json", stdin='#table\n[{"line":1,"text":"[1,"},{"line":2,"text":"2]"}]\n'
     )
-    assert code == 0 and scalar(out) == [1, 2]
+    assert code == EXIT_SUCCESS and scalar(out) == [1, 2]
     code, _, err = cli("from-json", stdin="not json")
-    assert code == 2 and "invalid JSON" in err
+    assert code == EXIT_ERROR and "invalid JSON" in err
     code, _, err = cli("from-json", ["/data/missing.json"])
-    assert code == 2 and "from-json:" in err
+    assert code == EXIT_ERROR and "from-json:" in err
 
 
 def test_from_csv(cli, table, data_dir) -> None:
     code, out, _ = cli("from-csv", stdin="a,b\n1,2\n")
-    assert code == 0 and table(out) == [{"a": "1", "b": "2"}]
+    assert code == EXIT_SUCCESS and table(out) == [{"a": "1", "b": "2"}]
     code, out, _ = cli("from-csv", [f"{data_dir}/table.csv"])
-    assert code == 0 and table(out)[0]["name"] == "a"
+    assert code == EXIT_SUCCESS and table(out)[0]["name"] == "a"
     code, out, _ = cli("from-csv", stdin='#scalar\n"x,y\\n1,2\\n"\n')
-    assert code == 0 and len(table(out)) == 1
+    assert code == EXIT_SUCCESS and len(table(out)) == 1
     code, out, _ = cli("from-csv", stdin="")
-    assert code == 0 and table(out) == []
+    assert code == EXIT_SUCCESS and table(out) == []
     code, _, err = cli("from-csv", [f"{data_dir}/missing.csv"])
-    assert code == 2 and "from-csv:" in err
+    assert code == EXIT_ERROR and "from-csv:" in err
 
 
 def test_to_dispatcher(cli, table) -> None:
     code, out, _ = cli("to", ["json"], stdin='#scalar\n"hi"\n')
-    assert code == 0 and '"hi"' in out
+    assert code == EXIT_SUCCESS and '"hi"' in out
     code, out, _ = cli("to", ["table"], stdin='#table\n[{"a":1}]\n')
-    assert code == 0 and "a" in out and "1" in out
+    assert code == EXIT_SUCCESS and "a" in out and "1" in out
     code, out, _ = cli("to", ["csv"], stdin='#table\n[{"a":1,"b":"x"}]\n')
-    assert code == 0 and out.splitlines() == ["a,b", "1,x"]
+    assert code == EXIT_SUCCESS and out.splitlines() == ["a,b", "1,x"]
     code, out, _ = cli("to", ["plain"], stdin='#table\n[{"name":"a"},{"name":"b"}]\n')
-    assert code == 0 and out == "a\nb\n"
+    assert code == EXIT_SUCCESS and out == "a\nb\n"
     code, out, _ = cli("to", ["--help"])
-    assert code == 0 and "dispatch" in out
+    assert code == EXIT_SUCCESS and "dispatch" in out
     code, out, _ = cli("to", ["-h"])
-    assert code == 0 and "dispatch" in out
+    assert code == EXIT_SUCCESS and "dispatch" in out
     code, out, _ = cli("to", ["--version"])
-    assert code == 0 and "to " in out
+    assert code == EXIT_SUCCESS and "to " in out
     code, out, _ = cli("to")
-    assert code == 0 and "dispatch" in out
+    assert code == EXIT_SUCCESS and "dispatch" in out
     code, _, err = cli("to", ["bogus"], stdin="#table\n[]\n")
-    assert code == 2 and "unknown format" in err
+    assert code == EXIT_ERROR and "unknown format" in err
 
 
 def test_from_dispatcher(cli, table) -> None:
     code, out, _ = cli("from", ["json"], stdin='[{"a": 1}]')
-    assert code == 0 and table(out) == [{"a": 1}]
+    assert code == EXIT_SUCCESS and table(out) == [{"a": 1}]
     code, out, _ = cli("from", ["csv"], stdin="a,b\n1,2\n")
-    assert code == 0 and table(out) == [{"a": "1", "b": "2"}]
+    assert code == EXIT_SUCCESS and table(out) == [{"a": "1", "b": "2"}]
     code, out, _ = cli("from", ["--help"])
-    assert code == 0 and "dispatch" in out
+    assert code == EXIT_SUCCESS and "dispatch" in out
     code, out, _ = cli("from", ["-h"])
-    assert code == 0 and "dispatch" in out
+    assert code == EXIT_SUCCESS and "dispatch" in out
     code, out, _ = cli("from", ["--version"])
-    assert code == 0 and "from " in out
+    assert code == EXIT_SUCCESS and "from " in out
     code, out, _ = cli("from")
-    assert code == 0 and "dispatch" in out
+    assert code == EXIT_SUCCESS and "dispatch" in out
     code, _, err = cli("from", ["bogus"], stdin="x")
-    assert code == 2 and "unknown format" in err
+    assert code == EXIT_ERROR and "unknown format" in err

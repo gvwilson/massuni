@@ -33,7 +33,7 @@ def _main() -> int:
         "latency": min(times) if times else None,
     }
     utils.emit([row], quiet=args.quiet, human=args.human)
-    return 0 if reachable else 1
+    return utils.EXIT_SUCCESS if reachable else utils.EXIT_FAILURE
 
 
 def main() -> None:

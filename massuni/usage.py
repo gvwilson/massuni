@@ -45,7 +45,7 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     paths = list(args.paths) if args.paths else ["."]
     rows = []
     for path in paths:
@@ -55,7 +55,7 @@ def _main() -> int:
         rows.append({"path": path, "size": size, "files": files})
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

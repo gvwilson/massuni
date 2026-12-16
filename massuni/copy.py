@@ -71,7 +71,7 @@ def _main() -> int:
         copied.append({"path": target})
     copied = utils.maybe_reverse(copied, args.reverse)
     utils.emit(copied, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

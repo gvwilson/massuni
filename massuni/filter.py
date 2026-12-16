@@ -26,7 +26,7 @@ def _main() -> int:
     ]
     out = utils.maybe_reverse(out, args.reverse)
     utils.emit(out, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

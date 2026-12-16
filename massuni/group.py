@@ -40,7 +40,7 @@ def _main() -> int:
         rows_list.append(row)
     groups = utils.maybe_reverse(groups, args.reverse)
     utils.emit(groups, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

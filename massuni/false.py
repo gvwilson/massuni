@@ -14,7 +14,7 @@ def _main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument("args", nargs="*", help="ignored")
     parser.parse_known_args()
-    return 1
+    return utils.EXIT_FAILURE
 
 
 def main() -> None:

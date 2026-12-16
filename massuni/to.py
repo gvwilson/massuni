@@ -17,10 +17,10 @@ def _main() -> int:
     args = sys.argv[1:]
     if not args or args[0] in ("--help", "-h"):
         print(__doc__)
-        return 0
+        return utils.EXIT_SUCCESS
     if args[0] == "--version":
         print(f"to {utils.VERSION}")
-        return 0
+        return utils.EXIT_SUCCESS
     fmt = args[0]
     modules = {
         "table": "to_table",
@@ -38,7 +38,7 @@ def _main() -> int:
         module.main()
     finally:
         sys.argv = saved
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

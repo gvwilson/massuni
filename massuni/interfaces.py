@@ -82,7 +82,7 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     parsed: list[dict[str, Any]] = []
     try:
         proc = utils.run_command(["ifconfig", "-a"])
@@ -109,7 +109,7 @@ def _main() -> int:
             )
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

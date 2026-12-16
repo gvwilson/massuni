@@ -53,7 +53,7 @@ def _main() -> int:
         for name, _summary, doc in entries:
             if name == args.tool:
                 utils.emit(doc, quiet=args.quiet, human=args.human)
-                return 0
+                return utils.EXIT_SUCCESS
         keyword = args.tool.casefold()
         matches = [
             {"tool": name, "description": summary}
@@ -64,11 +64,11 @@ def _main() -> int:
             raise utils.ToolError(f"no tool named or matching {args.tool}")
         matches = utils.maybe_reverse(matches, args.reverse)
         utils.emit(matches, quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     rows = [{"tool": name, "description": summary} for name, summary, _doc in entries]
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

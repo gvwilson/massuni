@@ -17,7 +17,7 @@ def _main() -> int:
     rows = utils.as_rows(utils.read_stdin())
     values = utils.numeric_values(rows, args.field)
     utils.emit(max(values) if values else None, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

@@ -30,7 +30,7 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     if args.path is None:
         raise utils.DataError("missing path")
     if args.first is not None and args.last is not None:
@@ -57,7 +57,7 @@ def _main() -> int:
     else:
         rows = [{"line": number, "text": line} for number, line in indexed]
         utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

@@ -40,7 +40,7 @@ def _main() -> int:
         os.execvp("ssh", argv)
     except FileNotFoundError as exc:
         raise utils.ToolError("required command not found: ssh") from exc
-    return 0
+    return utils.EXIT_SUCCESS
 
 
 def main() -> None:

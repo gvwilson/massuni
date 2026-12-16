@@ -57,7 +57,7 @@ def _main() -> int:
     args = parser.parse_args()
     if args.schema:
         utils.emit(utils.schema_rows(SCHEMA), quiet=args.quiet, human=args.human)
-        return 0
+        return utils.EXIT_SUCCESS
     if args.pattern is None:
         raise utils.DataError("missing pattern")
     pattern = re.escape(args.pattern) if args.literal else args.pattern
@@ -82,7 +82,7 @@ def _main() -> int:
                 )
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
-    return 0 if rows else 1
+    return utils.EXIT_SUCCESS if rows else utils.EXIT_FAILURE
 
 
 def main() -> None:
