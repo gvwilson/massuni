@@ -72,6 +72,12 @@ def test_copy_errors_and_overwrite(cli, workdir) -> None:
     write(f"{workdir}/x.txt")
     code, _, err = cli("copy", [f"{workdir}/a.txt", f"{workdir}/x.txt", f"{workdir}/y"])
     assert code == EXIT_ERROR and "several" in err
+    os.mkdir(f"{workdir}/target")
+    os.mkdir(f"{workdir}/target/a.txt")
+    code, out, _ = cli("copy", ["--force", f"{workdir}/a.txt", f"{workdir}/target"])
+    assert code == EXIT_SUCCESS
+    assert os.path.isfile(f"{workdir}/target/a.txt")
+    assert read(f"{workdir}/target/a.txt") == "new"
 
 
 def test_copy_directories(cli, table, workdir) -> None:
@@ -98,6 +104,16 @@ def test_copy_directories(cli, table, workdir) -> None:
         "copy", ["--reverse", "--recursive", f"{workdir}/src", f"{workdir}/dst3"]
     )
     assert code == EXIT_SUCCESS and len(table(out)) == 1
+    os.mkdir(f"{workdir}/into")
+    os.mkdir(f"{workdir}/into/src")
+    write(f"{workdir}/src/c.txt", "c")
+    code, out, _ = cli(
+        "copy", ["--recursive", "--force", f"{workdir}/src", f"{workdir}/into"]
+    )
+    assert code == EXIT_SUCCESS
+    assert table(out) == [{"path": f"{workdir}/into/src"}]
+    assert read(f"{workdir}/into/src/a.txt") == "a"
+    assert read(f"{workdir}/into/src/c.txt") == "c"
 
 
 def test_move(cli, table, workdir) -> None:
@@ -141,10 +157,17 @@ def test_move_overwrite(cli, workdir) -> None:
         "move", ["--interactive", f"{workdir}/a.txt", f"{workdir}/b.txt"], stdin="y\n"
     )
     assert code == EXIT_SUCCESS and read(f"{workdir}/b.txt") == "new"
+    write(f"{workdir}/c.txt", "fresh")
+    write(f"{workdir}/d.txt", "stale")
+    code, _, err = cli("move", ["--force", f"{workdir}/c.txt", f"{workdir}/d.txt"])
+    assert code == EXIT_SUCCESS and read(f"{workdir}/d.txt") == "fresh"
     os.mkdir(f"{workdir}/d1")
     os.mkdir(f"{workdir}/d2")
+    os.mkdir(f"{workdir}/d2/d1")
+    write(f"{workdir}/d2/d1/old.txt", "old")
     code, _, _ = cli("move", ["--force", f"{workdir}/d1", f"{workdir}/d2"])
-    assert code == EXIT_SUCCESS and os.path.isdir(f"{workdir}/d2")
+    assert code == EXIT_SUCCESS and os.path.isdir(f"{workdir}/d2/d1")
+    assert not os.path.exists(f"{workdir}/d2/d1/old.txt")
 
 
 def test_remove(cli, table, workdir) -> None:
@@ -204,6 +227,8 @@ def test_create(cli, table, workdir) -> None:
     assert os.path.isdir(dir_path)
     code, out, _ = cli("create", ["--reverse", f"{workdir}/b.txt", f"{workdir}/c.txt"])
     assert code == EXIT_SUCCESS and table(out)[0]["path"].endswith("c.txt")
+    code, _, err = cli("create", ["--temporary", f"{workdir}/missingdir"])
+    assert code == EXIT_ERROR and "not a directory" in err
     code, _, err = cli("create")
     assert code == EXIT_ERROR and "no paths" in err
     code, _, err = cli("create", [f"{workdir}/missingdir/x.txt"])
@@ -252,16 +277,33 @@ def test_permit(cli, table, workdir) -> None:
     row = table(out)[0]
     assert row["mode"] == "-rw-------"
     assert stat.S_IMODE(os.stat(f"{workdir}/a.txt").st_mode) == 0o600
+    os.mkdir(f"{workdir}/sub")
+    write(f"{workdir}/sub/c.txt")
     code, out, _ = cli("permit", ["--recursive", "--mode", "700", workdir])
     assert code == EXIT_SUCCESS
     assert stat.S_IMODE(os.stat(workdir).st_mode) == 0o700
     assert stat.S_IMODE(os.stat(f"{workdir}/a.txt").st_mode) == 0o700
+    assert stat.S_IMODE(os.stat(f"{workdir}/sub").st_mode) == 0o700
+    assert stat.S_IMODE(os.stat(f"{workdir}/sub/c.txt").st_mode) == 0o700
     code, out, _ = cli("permit", ["--reverse", "--mode", "644", f"{workdir}/a.txt"])
     assert code == EXIT_SUCCESS and len(table(out)) == 1
+    code, out, _ = cli("permit", [f"{workdir}/a.txt", "--mode", "0o640"])
+    assert code == EXIT_SUCCESS and table(out)[0]["mode"] == "-rw-r-----"
+    code, out, _ = cli("permit", [f"{workdir}/a.txt", "--mode", "644"])
+    assert code == EXIT_SUCCESS
     code, out, _ = cli("permit", ["--owner", "0", "--group", "0", f"{workdir}/a.txt"])
     assert code == EXIT_SUCCESS
     assert os.stat(f"{workdir}/a.txt").st_uid == 0
     assert os.stat(f"{workdir}/a.txt").st_gid == 0
+    code, out, _ = cli(
+        "permit", ["--owner", "999999", "--group", "999999", f"{workdir}/a.txt"]
+    )
+    assert code == EXIT_SUCCESS
+    row = table(out)[0]
+    assert row["owner"] == "999999"
+    assert row["group"] == "999999"
+    assert os.stat(f"{workdir}/a.txt").st_uid == 999999
+    assert os.stat(f"{workdir}/a.txt").st_gid == 999999
     code, _, err = cli("permit", [f"{workdir}/a.txt"])
     assert code == EXIT_ERROR and "at least one" in err
     code, _, err = cli("permit", [f"{workdir}/a.txt", "--mode", "999"])

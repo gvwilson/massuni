@@ -278,3 +278,91 @@ def test_join(cli, table, workdir) -> None:
         "join", ["--on", "id", f"{workdir}/missing.json"], stdin=wire(left)
     )
     assert code == EXIT_ERROR and "join:" in err
+
+
+def test_select_empty_fields(cli) -> None:
+    for fields in ("", ",", " , "):
+        code, _, err = cli("select", [fields], stdin=wire(ROWS))
+        assert code == EXIT_ERROR
+        assert "no fields given" in err
+
+
+def test_join_empty_on_and_empty_table_schema(cli, table, workdir) -> None:
+    with open(f"{workdir}/right.json", "w", encoding="utf-8") as handle:
+        json.dump([{"id": 1}], handle)
+    left = [{"id": 1}]
+
+    code, _, err = cli("join", ["--on", ",", f"{workdir}/right.json"], stdin=wire(left))
+    assert code == EXIT_ERROR and "--on needs a field name" in err
+
+    code, out, err = cli(
+        "join",
+        ["--schema", "--on", "id", f"{workdir}/right.json"],
+        stdin=wire([]),
+    )
+    assert code == EXIT_SUCCESS and err == ""
+    assert out.startswith("#table\n")
+    assert table(out) == []
+
+    with open(f"{workdir}/empty.json", "w", encoding="utf-8") as handle:
+        json.dump([], handle)
+    code, out, err = cli(
+        "join",
+        ["--schema", "--on", "id", f"{workdir}/empty.json"],
+        stdin=wire(left),
+    )
+    assert code == EXIT_SUCCESS and err == ""
+    assert out.startswith("#table\n")
+    assert table(out) == []
+
+
+def test_sort_numeric_nonstandard_values(cli, table) -> None:
+    rows = [
+        {"v": None},
+        {"v": True},
+        {"v": ""},
+        {"v": "bad"},
+        {"v": {"k": 1}},
+        {"v": "2"},
+        {"v": 1},
+        {"v": 3},
+    ]
+    code, out, _ = cli("sort", ["v", "--numeric"], stdin=wire(rows))
+    assert code == EXIT_SUCCESS
+    assert [row["v"] for row in table(out)] == [
+        1,
+        "2",
+        3,
+        None,
+        True,
+        "",
+        "bad",
+        {"k": 1},
+    ]
+
+
+def test_sort_non_numeric_mixed_types(cli, table) -> None:
+    rows = [
+        {"v": None},
+        {"v": True},
+        {"v": False},
+        {"v": {"a": 1}},
+        {"v": [1]},
+        {"v": "b"},
+        {"v": "a"},
+        {"v": 10},
+        {"v": 2},
+    ]
+    code, out, _ = cli("sort", ["v"], stdin=wire(rows))
+    assert code == EXIT_SUCCESS
+    assert [row["v"] for row in table(out)] == [
+        2,
+        10,
+        "a",
+        "b",
+        [1],
+        {"a": 1},
+        False,
+        True,
+        None,
+    ]

@@ -43,6 +43,55 @@ def test_archive_tar_create_list_extract(cli, table, workdir) -> None:
     assert table(out) == [{"path": f"{dest}/a.txt"}]
     code, out, _ = cli("archive", ["--reverse", "--list", archive])
     assert code == EXIT_SUCCESS and len(table(out)) == 1
+    code, out, _ = cli("archive", ["--list", "--file", archive])
+    assert code == EXIT_SUCCESS
+    assert table(out) == [{"name": "a.txt", "size": 5, "type": "file"}]
+
+
+def test_archive_tar_list_entry_types(cli, table, workdir) -> None:
+    write(f"{workdir}/a.txt", "alpha")
+    os.mkdir(f"{workdir}/dir")
+    write(f"{workdir}/dir/b.txt", "beta")
+    os.symlink(f"{workdir}/a.txt", f"{workdir}/link.txt")
+    archive = f"{workdir}/kinds.tar"
+    code, _, err = cli(
+        "archive",
+        [
+            f"{workdir}/a.txt",
+            f"{workdir}/dir",
+            f"{workdir}/link.txt",
+            "--create",
+            "--file",
+            archive,
+        ],
+    )
+    assert code == EXIT_SUCCESS and err == ""
+    code, out, _ = cli("archive", ["--list", archive])
+    assert code == EXIT_SUCCESS
+    types = {row["name"]: row["type"] for row in table(out)}
+    assert types["a.txt"] == "file"
+    assert types["dir"] == "directory"
+    assert types["link.txt"] == "symlink"
+
+
+def test_archive_dot_path_default_names(cli, table, workdir, monkeypatch) -> None:
+    src = f"{workdir}/folder"
+    os.mkdir(src)
+    write(f"{src}/a.txt", "alpha")
+    monkeypatch.chdir(src)
+    dot_archive = f"{workdir}/dot.tar"
+    code, out, err = cli("archive", [".", "--create", "--file", dot_archive])
+    assert code == EXIT_SUCCESS and err == ""
+    assert table(out) == [{"path": dot_archive, "entries": 2}]
+    code, out, _ = cli("archive", ["--list", dot_archive])
+    assert code == EXIT_SUCCESS
+    assert {row["name"] for row in table(out)} == {"folder", "folder/a.txt"}
+    empty = f"{workdir}/empty"
+    os.mkdir(empty)
+    monkeypatch.chdir(empty)
+    code, out, _ = cli("archive", [".", "--create"])
+    assert code == EXIT_SUCCESS and table(out)[0]["path"] == "archive.tar"
+    assert os.path.exists(f"{empty}/archive.tar")
 
 
 def test_archive_compressed_and_formats(cli, table, workdir, monkeypatch) -> None:
@@ -120,6 +169,8 @@ def test_archive_overwrite_and_errors(cli, table, workdir) -> None:
     assert code == EXIT_ERROR and "no such path" in err
     code, _, err = cli("archive", ["--extract"])
     assert code == EXIT_ERROR and "needs an archive" in err
+    code, _, err = cli("archive", ["--list"])
+    assert code == EXIT_ERROR and "needs an archive" in err
     code, _, err = cli("archive", ["--extract", f"{workdir}/missing.tar"])
     assert code == EXIT_ERROR and "no such archive" in err
     code, _, err = cli("archive", ["--list", f"{workdir}/missing.tar"])
@@ -149,6 +200,8 @@ def test_archive_rejects_traversal(cli, workdir) -> None:
 
 def test_compress_formats_and_remove(cli, table, workdir) -> None:
     write(f"{workdir}/a.txt", "hello world")
+    for suffix in (".gz", ".bz2", ".xz"):
+        write(f"{workdir}/a.txt{suffix}", "stale")
     for fmt, suffix in (
         ("gzip", ".gz"),
         ("bzip2", ".bz2"),
@@ -177,11 +230,15 @@ def test_compress_formats_and_remove(cli, table, workdir) -> None:
     assert code == EXIT_SUCCESS and not os.path.exists(f"{workdir}/a.txt")
     assert os.path.exists(f"{workdir}/a.txt.gz")
     os.mkdir(f"{workdir}/d")
+    os.mkdir(f"{workdir}/d/sub")
     write(f"{workdir}/d/f.txt", "data")
+    write(f"{workdir}/d/sub/g.txt", "nested")
     code, out, _ = cli("compress", ["--format", "zip", f"{workdir}/d"])
     assert code == EXIT_SUCCESS and table(out)[0]["path"] == f"{workdir}/d.zip"
     with zipfile.ZipFile(f"{workdir}/d.zip") as zf:
         assert zf.read("d/f.txt") == b"data"
+        assert zf.read("d/sub/g.txt") == b"nested"
+        assert "d/sub/" in zf.namelist()
     code, out, _ = cli(
         "compress", ["--force", "--format", "zip", "--remove", f"{workdir}/d"]
     )

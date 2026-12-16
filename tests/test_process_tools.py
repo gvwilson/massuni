@@ -67,6 +67,9 @@ def test_signal_pid_and_signal_names(monkeypatch, cli, table) -> None:
     assert code == EXIT_SUCCESS and table(out)[0]["signal"] == "SIGKILL"
     code, out, _ = cli("signal", ["--signal", "0", "1234"])
     assert code == EXIT_SUCCESS and table(out)[0]["signal"] == "0"
+    code, out, _ = cli("signal", ["--signal", "SIG_DFL", "1234"])
+    assert code == EXIT_SUCCESS and table(out)[0]["signal"] == "SIG_DFL"
+    assert calls[-1] == (1234, 0)
     code, _, err = cli("signal", ["--signal", "BOGUS", "1234"])
     assert code == EXIT_ERROR and "unknown signal" in err
 
@@ -89,6 +92,17 @@ def test_signal_process_names(monkeypatch, cli, table) -> None:
     assert code == EXIT_ERROR and "no process named" in err
     code, out, _ = cli("signal", ["--force", "missing"])
     assert code == EXIT_SUCCESS and table(out) == []
+
+    monkeypatch.setattr(
+        utils,
+        "process_rows",
+        lambda: [{"pid": 40, "command": "   "}, {"pid": 41, "command": "/bin/true"}],
+    )
+    killed.clear()
+    code, out, err = cli("signal", [""])
+    assert code == EXIT_SUCCESS and err == ""
+    assert table(out) == [{"pid": 40, "name": "", "signal": "SIGTERM"}]
+    assert killed == [(40, 15)]
 
 
 def test_signal_errors_and_interactive(monkeypatch, cli, table) -> None:
@@ -155,6 +169,9 @@ def test_run_success_and_return_codes(monkeypatch, cli) -> None:
     assert code == EXIT_SUCCESS and out == "" and err == ""
     assert recorded[0][0] == ["echo", "hi"]
     assert recorded[0][1]["preexec_fn"] is None
+    code, out, err = cli("run", ["--", "echo", "hi"])
+    assert code == EXIT_SUCCESS and out == "" and err == ""
+    assert recorded[-1][0] == ["echo", "hi"]
 
     monkeypatch.setattr(
         run_module.subprocess,

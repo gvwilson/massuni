@@ -139,6 +139,30 @@ def test_fetch_errors(monkeypatch, cli, table) -> None:
     assert code == EXIT_ERROR and "invalid header" in err
     code, _, err = cli("fetch", ["--timeout", "0", "https://example.com"])
     assert code == EXIT_ERROR and "positive" in err
+    code, _, err = cli("fetch", [])
+    assert code == EXIT_ERROR and "missing URL" in err
+
+
+def test_fetch_null_or_opaque_headers(monkeypatch, cli, table) -> None:
+    def no_headers(request: Any, timeout: float) -> FakeResponse:
+        response = FakeResponse()
+        setattr(response, "headers", None)
+        return response
+
+    monkeypatch.setattr(fetch_module.urllib.request, "urlopen", no_headers)
+    code, out, err = cli("fetch", ["--metadata", "https://example.com"])
+    assert code == EXIT_SUCCESS and err == ""
+    assert table(out)[0]["content_type"] == ""
+
+    def opaque_headers(request: Any, timeout: float) -> FakeResponse:
+        response = FakeResponse()
+        setattr(response, "headers", object())
+        return response
+
+    monkeypatch.setattr(fetch_module.urllib.request, "urlopen", opaque_headers)
+    code, out, err = cli("fetch", ["--metadata", "https://example.com"])
+    assert code == EXIT_SUCCESS and err == ""
+    assert table(out)[0]["content_type"] == ""
 
 
 def test_connect(monkeypatch, cli) -> None:
@@ -180,6 +204,9 @@ def test_connect(monkeypatch, cli) -> None:
         "ls",
         "-l",
     ]
+    code, _, err = cli("connect", ["example.com", "--", "--", "ls"])
+    assert code == EXIT_SUCCESS and err == ""
+    assert calls[-1] == ["ssh", "ssh", "example.com", "ls"]
 
     def missing(program: str, argv: list[str]) -> None:
         raise FileNotFoundError("ssh")
@@ -311,6 +338,21 @@ def test_trace(monkeypatch, cli, table) -> None:
     assert code == EXIT_FAILURE and table(out) == []
 
 
+def test_trace_hostname_without_address(monkeypatch, cli, table) -> None:
+    sample = " 1  router.example  1.500 ms\n"
+    monkeypatch.setattr(utils, "run_command", lambda argv: fake_proc(stdout=sample))
+    code, out, err = cli("trace", ["example.com"])
+    assert code == EXIT_SUCCESS and err == ""
+    assert table(out) == [
+        {
+            "hop": 1,
+            "host": "router.example",
+            "address": None,
+            "times": [1.5],
+        }
+    ]
+
+
 def test_lookup_socket(monkeypatch, cli, table) -> None:
     def fake_getaddrinfo(name: str, port: Any, family: int, socktype: int) -> list[Any]:
         if family == socket.AF_INET:
@@ -358,6 +400,12 @@ def test_lookup_external_tools(monkeypatch, cli, table) -> None:
     assert table(out) == [
         {"name": "example.com", "type": "TXT", "value": "v=spf1 -all"}
     ]
+    monkeypatch.setattr(
+        utils, "run_command", lambda argv: fake_proc(stdout="plain text\n")
+    )
+    code, out, err = cli("lookup", ["--type", "TXT", "example.com"])
+    assert code == EXIT_SUCCESS and err == ""
+    assert table(out) == [{"name": "example.com", "type": "TXT", "value": "plain text"}]
     monkeypatch.setattr(
         utils, "run_command", lambda argv: fake_proc(returncode=1, stderr="dig failed")
     )

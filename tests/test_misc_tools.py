@@ -7,9 +7,11 @@ import os
 
 import pytest
 
+from massuni import utils
 from massuni.utils import EXIT_ERROR, EXIT_FAILURE, EXIT_SUCCESS
 
 sleep_module = importlib.import_module("massuni.sleep")
+test_module = importlib.import_module("massuni.test")
 
 
 def test_calc(cli, scalar) -> None:
@@ -168,6 +170,7 @@ def test_test_command(cli, data_dir, workdir) -> None:
         ["-f", f"{workdir}/missing", "--or", "-d", write_path],
         ["notempty", "!=", "notempty", "-a", "abc", "=", "def"],
         ["2", "-gt", "5"],
+        ["-s", f"{workdir}/missing"],
         [""],
     ]
     for tokens in bad:
@@ -183,7 +186,18 @@ def test_test_command(cli, data_dir, workdir) -> None:
     assert code == EXIT_ERROR and "non-numeric" in err
     code, _, err = cli("test", ["1", "-foo", "2"])
     assert code == EXIT_ERROR and "unexpected token" in err
+    code, _, err = cli("test", ["abc", "=", "-f", write_path])
+    assert code == EXIT_ERROR and "expected a value after =" in err
+    code, _, err = cli("test", ["(", "-f", write_path, "x"])
+    assert code == EXIT_ERROR and "missing closing parenthesis" in err
     code, out, _ = cli("test", ["--help"])
     assert code == EXIT_SUCCESS and "test —" in out
     code, out, _ = cli("test", ["--version"])
     assert code == EXIT_SUCCESS and "test " in out
+
+
+def test_test_helpers_unknown_operator() -> None:
+    with pytest.raises(utils.DataError, match="unknown operator"):
+        test_module._unary("--bogus", "x")
+    with pytest.raises(utils.DataError, match="unknown operator"):
+        test_module._compare("--bogus", "1", "2")

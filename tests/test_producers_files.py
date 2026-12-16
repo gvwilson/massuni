@@ -5,11 +5,17 @@ from __future__ import annotations
 import bz2
 import gzip
 import hashlib
+import importlib
 import lzma
+from typing import Any
 
 import pytest
 
 from massuni.utils import EXIT_ERROR, EXIT_FAILURE, EXIT_SUCCESS
+
+list_module = importlib.import_module("massuni.list")
+search_module = importlib.import_module("massuni.search")
+usage_module = importlib.import_module("massuni.usage")
 
 
 PRODUCERS = [
@@ -245,3 +251,62 @@ def test_usage(cli, table, data_dir, workdir) -> None:
         handle.write("abc")
     code, out, _ = cli("usage", [workdir])
     assert code == EXIT_SUCCESS and table(out)[0]["files"] == 1
+
+
+def test_list_owner_group_fallback(monkeypatch, cli, table, data_dir) -> None:
+    def missing_user(uid: int) -> object:
+        raise KeyError(uid)
+
+    def missing_group(gid: int) -> object:
+        raise KeyError(gid)
+
+    monkeypatch.setattr(list_module.pwd, "getpwuid", missing_user)
+    monkeypatch.setattr(list_module.grp, "getgrgid", missing_group)
+    code, out, err = cli("list", [f"{data_dir}/notes.txt"])
+    assert code == EXIT_SUCCESS and err == ""
+    row = table(out)[0]
+    st = list_module.os.lstat(f"{data_dir}/notes.txt")
+    assert row["owner"] == str(st.st_uid)
+    assert row["group"] == str(st.st_gid)
+
+
+def test_resolve_missing_path(cli) -> None:
+    code, _, err = cli("resolve", [])
+    assert code == EXIT_ERROR and "missing path" in err
+
+
+def test_search_recursive_skips_read_error(monkeypatch, cli, table, workdir) -> None:
+    with open(f"{workdir}/bad.txt", "w", encoding="utf-8") as handle:
+        handle.write("needle\n")
+    with open(f"{workdir}/good.txt", "w", encoding="utf-8") as handle:
+        handle.write("needle good\n")
+
+    def fake_read(path: str) -> str:
+        if path.endswith("bad.txt"):
+            raise OSError("unreadable")
+        return "needle good\n"
+
+    monkeypatch.setattr(search_module.utils, "read_file_text", fake_read)
+    code, out, err = cli("search", ["--recursive", "needle", workdir])
+    assert code == EXIT_SUCCESS and err == ""
+    rows = table(out)
+    assert len(rows) == 1
+    assert rows[0]["file"] == f"{workdir}/good.txt"
+
+
+def test_usage_skips_lstat_error(monkeypatch, cli, table, workdir) -> None:
+    with open(f"{workdir}/good.txt", "w", encoding="utf-8") as handle:
+        handle.write("abc")
+    with open(f"{workdir}/skip.txt", "w", encoding="utf-8") as handle:
+        handle.write("ignored")
+    real_lstat = usage_module.os.lstat
+
+    def fake_lstat(path: Any, *args: Any, **kwargs: Any) -> Any:
+        if str(path).endswith("skip.txt"):
+            raise OSError("vanished")
+        return real_lstat(path, *args, **kwargs)
+
+    monkeypatch.setattr(usage_module.os, "lstat", fake_lstat)
+    code, out, err = cli("usage", [workdir])
+    assert code == EXIT_SUCCESS and err == ""
+    assert table(out) == [{"path": workdir, "size": 3, "files": 1}]
