@@ -12,11 +12,16 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument("field", help="numeric field to inspect")
     args = parser.parse_args()
     rows = utils.as_rows(utils.read_stdin())
     values = utils.numeric_values(rows, args.field)
-    utils.emit(min(values) if values else None, quiet=args.quiet, human=args.human)
+    value = min(values) if values else None
+    if args.schema:
+        utils.emit_schema(value, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
+    utils.emit(value, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 
 

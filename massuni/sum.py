@@ -12,11 +12,16 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument("field", help="numeric field to add")
     args = parser.parse_args()
     rows = utils.as_rows(utils.read_stdin())
     values = utils.numeric_values(rows, args.field)
-    utils.emit(sum(values), quiet=args.quiet, human=args.human)
+    total = sum(values)
+    if args.schema:
+        utils.emit_schema(total, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
+    utils.emit(total, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 
 

@@ -17,6 +17,19 @@ import zipfile
 from typing import Literal
 from . import utils
 
+SCHEMA_CREATE = [
+    ("path", "path", "created archive path"),
+    ("entries", "integer", "number of archive members"),
+]
+SCHEMA_EXTRACT = [
+    ("path", "path", "extracted path"),
+]
+SCHEMA_LIST = [
+    ("name", "string", "archive member name"),
+    ("size", "bytes", "uncompressed size in bytes"),
+    ("type", "string", "file, directory, or symlink"),
+]
+
 
 def _tar_mode(path: str, compress: bool) -> Literal["w", "w:gz", "w:bz2", "w:xz"]:
     lower = path.lower()
@@ -166,6 +179,7 @@ def _list(args: argparse.Namespace) -> list[dict[str, object]]:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     operations = parser.add_mutually_exclusive_group()
     operations.add_argument("--create", action="store_true", help="create an archive")
     operations.add_argument("--extract", action="store_true", help="extract an archive")
@@ -181,6 +195,17 @@ def _main() -> int:
         "paths", nargs="*", help="paths to archive, or the archive path"
     )
     args = parser.parse_args()
+    if args.schema:
+        if args.create:
+            rows = utils.schema_rows(SCHEMA_CREATE)
+        elif args.extract:
+            rows = utils.schema_rows(SCHEMA_EXTRACT)
+        elif args.list:
+            rows = utils.schema_rows(SCHEMA_LIST)
+        else:
+            raise utils.DataError("choose one of --create, --extract, or --list")
+        utils.emit(rows, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     if not (args.create or args.extract or args.list):
         raise utils.DataError("choose one of --create, --extract, or --list")
     if args.create:

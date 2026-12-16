@@ -15,6 +15,13 @@ import pwd
 import stat
 from . import utils
 
+SCHEMA = [
+    ("path", "path", "changed path"),
+    ("mode", "string", "permission bits"),
+    ("owner", "string", "owning user"),
+    ("group", "string", "owning group"),
+]
+
 
 def _parse_mode(text: str) -> int:
     cleaned = text.strip().lower()
@@ -79,6 +86,7 @@ def _expand(paths: list[str], recursive: bool) -> list[str]:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument("--mode", help="permission bits in octal, e.g. 644")
     parser.add_argument("--owner", help="owning user name or uid")
     parser.add_argument("--group", help="owning group name or gid")

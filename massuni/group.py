@@ -15,6 +15,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument("field", help="field to group rows by")
     args = parser.parse_args()
     rows = utils.as_rows(utils.read_stdin())
@@ -39,6 +40,9 @@ def _main() -> int:
         assert isinstance(rows_list, list)
         rows_list.append(row)
     groups = utils.maybe_reverse(groups, args.reverse)
+    if args.schema:
+        utils.emit_schema(groups, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(groups, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

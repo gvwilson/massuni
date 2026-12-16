@@ -14,9 +14,15 @@ import os
 import tempfile
 from . import utils
 
+SCHEMA = [
+    ("path", "path", "created path"),
+    ("type", "string", "file or directory"),
+]
+
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument(
         "--directory", action="store_true", help="create directories instead of files"
     )

@@ -12,9 +12,16 @@ from __future__ import annotations
 import re
 from . import utils
 
+SCHEMA = [
+    ("host", "string", "host name or address"),
+    ("reachable", "boolean", "whether the host responded"),
+    ("latency", "number", "lowest reply time in ms, or null"),
+]
+
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument(
         "--count", type=int, default=1, help="number of probes (default 1)"
     )

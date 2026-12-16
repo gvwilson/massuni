@@ -391,13 +391,47 @@ def parser(description: str | None = None) -> argparse.ArgumentParser:
     return argument_parser
 
 
-def add_schema_flag(argument_parser: argparse.ArgumentParser) -> None:
-    """Add the shared --schema option to a producer's parser."""
-    argument_parser.add_argument(
-        "--schema",
-        action="store_true",
-        help="emit the schema of the table this tool produces",
-    )
+class _SchemaAction(argparse.Action):
+    """Immediately emit a fixed schema table and exit successfully."""
+
+    def __init__(
+        self, option_strings: Sequence[str], dest: str, schema: Any, **kwargs: Any
+    ) -> None:
+        super().__init__(option_strings, dest, nargs=0, **kwargs)
+        self.schema = schema
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: Any,
+        option_string: str | None = None,
+    ) -> None:
+        emit(
+            self.schema,
+            quiet=bool(getattr(namespace, "quiet", False)),
+            human=bool(getattr(namespace, "human", False)),
+        )
+        parser.exit(EXIT_SUCCESS)
+
+
+def add_schema_flag(
+    argument_parser: argparse.ArgumentParser, schema: Any = None
+) -> None:
+    """Add the shared --schema option to a parser."""
+    if schema is None:
+        argument_parser.add_argument(
+            "--schema",
+            action="store_true",
+            help="emit the schema of the table this tool produces",
+        )
+    else:
+        argument_parser.add_argument(
+            "--schema",
+            action=_SchemaAction,
+            schema=schema,
+            help="emit the schema of the table this tool produces",
+        )
 
 
 def schema_rows(spec: Sequence[tuple[str, str, str]]) -> list[dict[str, str]]:
@@ -406,6 +440,60 @@ def schema_rows(spec: Sequence[tuple[str, str, str]]) -> list[dict[str, str]]:
         {"field": field, "type": field_type, "description": description}
         for field, field_type, description in spec
     ]
+
+
+def scalar_schema(type_name: str, description: str = "scalar") -> list[dict[str, Any]]:
+    """Build a one-row schema describing a scalar value."""
+    return [{"field": None, "type": type_name, "description": description}]
+
+
+def _value_type(value: Any) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, int):
+        return "integer"
+    if isinstance(value, float):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return "list"
+    if isinstance(value, dict):
+        return "object"
+    return type(value).__name__
+
+
+def _merge_types(types: set[str]) -> str:
+    non_null = types - {"null"}
+    if not non_null:
+        return "null"
+    if len(non_null) == 1:
+        return next(iter(non_null))
+    if non_null <= {"integer", "number"}:
+        return "number"
+    return "mixed"
+
+
+def infer_schema(value: Any) -> list[dict[str, Any]]:
+    """Infer a schema table from a typed value."""
+    if is_table(value):
+        if not value:
+            return []
+        rows: list[dict[str, Any]] = []
+        for field in columns_of(value):
+            types = {_value_type(row[field]) for row in value if field in row}
+            rows.append(
+                {"field": field, "type": _merge_types(types), "description": ""}
+            )
+        return rows
+    return scalar_schema(_value_type(value))
+
+
+def emit_schema(value: Any, *, quiet: bool = False, human: bool = False) -> None:
+    """Emit the inferred schema of a typed value."""
+    emit(infer_schema(value), quiet=quiet, human=human)
 
 
 def run_tool(main: Callable[[], int | None]) -> None:

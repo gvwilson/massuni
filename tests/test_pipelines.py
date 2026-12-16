@@ -17,6 +17,7 @@ PACKAGE_DIR = Path(__file__).resolve().parent.parent / "massuni"
 SERIALIZERS = {"to-csv", "to-json", "to-plain", "to-table"}
 TYPED_TOOLS = [tool for tool in PARSER_TOOLS if tool not in SERIALIZERS]
 CONSUMERS = [
+    "schema",
     "select",
     "filter",
     "sort",
@@ -65,7 +66,7 @@ def test_tool_categories_cover_every_parser_tool() -> None:
     assert set(TYPED_TOOLS) | SERIALIZERS == set(PARSER_TOOLS)
     assert set(CONSUMERS) | set(NON_CONSUMERS) == set(PARSER_TOOLS)
     assert not set(CONSUMERS) & set(NON_CONSUMERS)
-    assert len(set(PARSER_TOOLS) | {"to", "from", "test"}) == 70
+    assert len(set(PARSER_TOOLS) | {"to", "from", "test"}) == 71
 
 
 @pytest.mark.parametrize("tool", TYPED_TOOLS)

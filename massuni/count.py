@@ -15,11 +15,16 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument("field", nargs="?", help="field whose distinct values to count")
     args = parser.parse_args()
     rows = utils.as_rows(utils.read_stdin())
     if args.field is None:
-        utils.emit(len(rows), quiet=args.quiet, human=args.human)
+        total = len(rows)
+        if args.schema:
+            utils.emit_schema(total, quiet=args.quiet, human=args.human)
+            return utils.EXIT_SUCCESS
+        utils.emit(total, quiet=args.quiet, human=args.human)
         return utils.EXIT_SUCCESS
     if rows and args.field not in utils.columns_of(rows):
         raise utils.DataError(f"no such field: {args.field}")
@@ -44,6 +49,9 @@ def _main() -> int:
         )
     )
     out = utils.maybe_reverse(out, args.reverse)
+    if args.schema:
+        utils.emit_schema(out, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

@@ -16,6 +16,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument("path", nargs="?", help="file to read (default: stdin)")
     args = parser.parse_args()
     text = utils.unwrap_text(utils.read_text_input(args.path))
@@ -27,6 +28,9 @@ def _main() -> int:
         data = value
     else:
         data = value
+    if args.schema:
+        utils.emit_schema(data, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(data, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

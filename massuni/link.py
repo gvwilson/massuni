@@ -12,9 +12,16 @@ from __future__ import annotations
 import os
 from . import utils
 
+SCHEMA = [
+    ("path", "path", "link path"),
+    ("target", "path", "path the link points to"),
+    ("type", "string", "hard or symbolic"),
+]
+
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument(
         "--symbolic", action="store_true", help="create a symbolic link"
     )

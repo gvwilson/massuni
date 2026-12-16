@@ -13,6 +13,12 @@ import os
 import signal as signal_module
 from . import utils
 
+SCHEMA = [
+    ("pid", "integer", "process id"),
+    ("name", "string", "matched process name, or null"),
+    ("signal", "string", "signal name"),
+]
+
 
 def _parse_signal(text: str) -> tuple[int, str]:
     raw = text.strip()
@@ -43,6 +49,7 @@ def _process_name(command: str) -> str:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument(
         "--signal", default="TERM", help="signal name or number (default TERM)"
     )

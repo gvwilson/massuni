@@ -12,9 +12,14 @@ import os
 import shutil
 from . import utils
 
+SCHEMA = [
+    ("path", "path", "removed path"),
+]
+
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument("paths", nargs="+", help="paths to remove")
     args = parser.parse_args()
     removed = []

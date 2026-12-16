@@ -20,6 +20,10 @@ from . import utils
 
 _SUFFIX = {"gzip": ".gz", "bzip2": ".bz2", "xz": ".xz", "zip": ".zip"}
 
+SCHEMA = [
+    ("path", "path", "compressed output path"),
+]
+
 
 def _check_output(path: str, args: Any) -> bool:
     if not os.path.lexists(path):
@@ -43,6 +47,7 @@ def _copy_compressed(source: str, output: str, fmt: str) -> None:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument(
         "--format",
         choices=["gzip", "bzip2", "xz", "zip"],

@@ -13,6 +13,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.scalar_schema("any", "expression result"))
     parser.add_argument("expression", nargs="+", help="expression to evaluate")
     args = parser.parse_args()
     value = utils.eval_expr(

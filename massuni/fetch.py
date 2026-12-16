@@ -15,6 +15,14 @@ import urllib.request
 from typing import Any
 from . import utils
 
+SCHEMA = [
+    ("url", "string", "final URL"),
+    ("status", "integer", "HTTP status code"),
+    ("content_type", "string", "response content type"),
+    ("size", "bytes", "response body size in bytes"),
+    ("path", "path", "written file path, or null"),
+]
+
 
 def _header_dict(headers: Any) -> dict[str, str]:
     if headers is None:
@@ -28,6 +36,7 @@ def _header_dict(headers: Any) -> dict[str, str]:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument("--output", metavar="PATH", help="write response bytes to PATH")
     parser.add_argument(
         "--metadata",
@@ -48,8 +57,17 @@ def _main() -> int:
     parser.add_argument(
         "--timeout", type=float, default=30.0, help="timeout in seconds (default 30)"
     )
-    parser.add_argument("url", help="URL to fetch")
+    parser.add_argument("url", nargs="?", help="URL to fetch")
     args = parser.parse_args()
+    if args.schema:
+        if args.metadata:
+            rows = utils.schema_rows(SCHEMA)
+        else:
+            rows = utils.scalar_schema("string", "response body text or output path")
+        utils.emit(rows, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
+    if args.url is None:
+        raise utils.DataError("missing URL")
     if args.timeout <= 0:
         raise utils.DataError("--timeout must be positive")
     headers: dict[str, str] = {}

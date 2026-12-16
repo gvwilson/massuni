@@ -13,6 +13,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument(
         "fields", nargs="*", help="fields that define a duplicate (default: all)"
     )
@@ -40,6 +41,9 @@ def _main() -> int:
             seen.add(key)
             out.append(row)
     out = utils.maybe_reverse(out, args.reverse)
+    if args.schema:
+        utils.emit_schema(out, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

@@ -14,6 +14,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument(
         "--field", help="only replace in this field (default: all string fields)"
     )
@@ -41,6 +42,9 @@ def _main() -> int:
                     result[key] = regex.sub(args.replacement, value)
         out.append(result)
     out = utils.maybe_reverse(out, args.reverse)
+    if args.schema:
+        utils.emit_schema(out, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

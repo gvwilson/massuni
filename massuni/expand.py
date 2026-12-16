@@ -19,6 +19,10 @@ from . import utils
 
 _SUFFIXES = {"gzip": ".gz", "bzip2": ".bz2", "xz": ".xz", "zip": ".zip"}
 
+SCHEMA = [
+    ("path", "path", "expanded output path"),
+]
+
 
 def _infer_format(path: str, override: str | None) -> str:
     if override:
@@ -48,6 +52,7 @@ def _output_for(path: str, fmt: str, output_arg: str | None) -> str:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument("--format", choices=["gzip", "bzip2", "xz", "zip"])
     parser.add_argument("--output", metavar="PATH", help="output path (single input)")
     parser.add_argument(

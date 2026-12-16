@@ -14,6 +14,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument(
         "--on", required=True, help="field to join on (comma-separated for several)"
     )
@@ -48,6 +49,9 @@ def _main() -> int:
         rename[column] = target
         used.add(target)
     if not left_columns or not right_columns:
+        if args.schema:
+            utils.emit_schema([], quiet=args.quiet, human=args.human)
+            return utils.EXIT_SUCCESS
         utils.emit([], quiet=args.quiet, human=args.human)
         return utils.EXIT_SUCCESS
     index: dict[object, list[dict[str, object]]] = {}
@@ -68,6 +72,9 @@ def _main() -> int:
                 merged[target] = right_row.get(column)
             out.append(merged)
     out = utils.maybe_reverse(out, args.reverse)
+    if args.schema:
+        utils.emit_schema(out, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

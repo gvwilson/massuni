@@ -13,6 +13,10 @@ import shutil
 from typing import Any
 from . import utils
 
+SCHEMA = [
+    ("path", "path", "destination path"),
+]
+
 
 def _check_overwrite(target: str, args: Any) -> bool:
     if not os.path.lexists(target):
@@ -26,6 +30,7 @@ def _check_overwrite(target: str, args: Any) -> bool:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument("paths", nargs="+", help="SOURCE... DESTINATION")
     args = parser.parse_args()
     paths = args.paths

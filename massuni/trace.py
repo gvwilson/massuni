@@ -12,9 +12,17 @@ import ipaddress
 import re
 from . import utils
 
+SCHEMA = [
+    ("hop", "integer", "hop number"),
+    ("host", "string", "hop host name, or null"),
+    ("address", "string", "hop IP address, or null"),
+    ("times", "list", "reply times in milliseconds"),
+]
+
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument("host", help="host to trace")
     args = parser.parse_args()
     proc = utils.run_command(["traceroute", "-m", "30", "-w", "1", args.host])

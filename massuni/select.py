@@ -12,6 +12,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument("fields", nargs="+", help="field names to keep")
     args = parser.parse_args()
     rows = utils.as_rows(utils.read_stdin())
@@ -25,6 +26,9 @@ def _main() -> int:
                 raise utils.DataError(f"no such field: {field}")
     out = [{field: row.get(field) for field in fields} for row in rows]
     out = utils.maybe_reverse(out, args.reverse)
+    if args.schema:
+        utils.emit_schema(out, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

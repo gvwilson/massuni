@@ -13,6 +13,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument(
         "predicate", nargs="+", help="expression to test, e.g. score > 100"
     )
@@ -25,6 +26,9 @@ def _main() -> int:
         if utils.truthy(utils.eval_expr(expression, row, ignore_case=args.ignore_case))
     ]
     out = utils.maybe_reverse(out, args.reverse)
+    if args.schema:
+        utils.emit_schema(out, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

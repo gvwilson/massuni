@@ -51,6 +51,7 @@ def _unnest(row: dict[str, Any], candidates: list[str]) -> list[dict[str, Any]]:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument(
         "field", nargs="?", help="field to unnest (default: all list/dict fields)"
     )
@@ -70,6 +71,9 @@ def _main() -> int:
     for row in rows:
         out.extend(_unnest(row, candidates))
     out = utils.maybe_reverse(out, args.reverse)
+    if args.schema:
+        utils.emit_schema(out, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 

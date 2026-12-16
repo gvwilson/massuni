@@ -14,6 +14,12 @@ import shutil
 import socket
 from . import utils
 
+SCHEMA = [
+    ("name", "string", "host name or address"),
+    ("type", "string", "record type"),
+    ("value", "string", "record value"),
+]
+
 
 def _socket_addresses(
     name: str, families: list[tuple[int, str]]
@@ -86,6 +92,7 @@ def _via_host(name: str, rtype: str) -> list[str]:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument(
         "--type",
         dest="rtype",

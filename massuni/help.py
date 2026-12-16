@@ -13,6 +13,11 @@ import ast
 import os
 from . import utils
 
+SCHEMA = [
+    ("tool", "string", "tool name"),
+    ("description", "string", "one-line tool description"),
+]
+
 
 def _command_name(module_name: str) -> str:
     if module_name == "from_cmd":
@@ -46,9 +51,17 @@ def _collect() -> list[tuple[str, str, str]]:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument("tool", nargs="?", help="tool name to describe, or a keyword")
     args = parser.parse_args()
     entries = _collect()
+    if args.schema:
+        if args.tool is not None and any(name == args.tool for name, _, _ in entries):
+            rows = utils.scalar_schema("string", "tool docstring")
+        else:
+            rows = utils.schema_rows(SCHEMA)
+        utils.emit(rows, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     if args.tool is not None:
         for name, _summary, doc in entries:
             if name == args.tool:

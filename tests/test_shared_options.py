@@ -297,6 +297,8 @@ def scenario(
             lambda command, **kwargs: SimpleNamespace(returncode=0),
         )
         return ["echo", "hi"], "", EXIT_SUCCESS
+    if tool == "schema":
+        return [], TABLE, EXIT_SUCCESS
     if tool == "search":
         path = os.path.join(directory, "match.txt")
         write_text(path, "needle here\n")

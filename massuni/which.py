@@ -11,9 +11,15 @@ from __future__ import annotations
 import shutil
 from . import utils
 
+SCHEMA = [
+    ("name", "string", "executable name"),
+    ("path", "path", "location on PATH, or null"),
+]
+
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument("names", nargs="+", help="executable names to locate")
     args = parser.parse_args()
     rows = []

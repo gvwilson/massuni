@@ -15,6 +15,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.scalar_schema("string", "directory path"))
     parser.add_argument("path", nargs="?", default="~", help="directory to resolve")
     args = parser.parse_args()
     path = os.path.expanduser(args.path)

@@ -12,6 +12,7 @@ from . import utils
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.scalar_schema("string", "joined words"))
     parser.add_argument("words", nargs="*", help="words to join with spaces")
     args = parser.parse_args()
     utils.emit(" ".join(args.words), quiet=args.quiet, human=args.human)

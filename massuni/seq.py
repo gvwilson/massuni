@@ -12,6 +12,10 @@ import math
 import re
 from . import utils
 
+SCHEMA = [
+    ("value", "number", "sequence value"),
+]
+
 
 def _number(text: str) -> int | float:
     cleaned = text.strip()
@@ -25,6 +29,7 @@ def _number(text: str) -> int | float:
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument(
         "numbers", nargs="+", help="LAST, FIRST LAST, or FIRST STEP LAST"
     )

@@ -36,6 +36,7 @@ def _sort_key(value: object, numeric: bool, ignore_case: bool) -> tuple[int, obj
 
 def _main() -> int:
     parser = utils.parser(__doc__)
+    utils.add_schema_flag(parser)
     parser.add_argument(
         "--numeric", action="store_true", help="compare field values as numbers"
     )
@@ -56,6 +57,9 @@ def _main() -> int:
             ),
             reverse=args.reverse,
         )
+    if args.schema:
+        utils.emit_schema(out, quiet=args.quiet, human=args.human)
+        return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
 
