@@ -54,8 +54,7 @@ def main() -> int:
         f, s, end = float(first), float(step), float(last)
         if (s > 0 and f <= end) or (s < 0 and f >= end):
             count = int(math.floor((end - f) / s + 1e-9))
-            if count >= 0:
-                result = [f + index * s for index in range(count + 1)]
+            result = [f + index * s for index in range(count + 1)]
     rows = [{"value": value} for value in result]
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)

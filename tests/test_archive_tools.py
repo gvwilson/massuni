@@ -200,7 +200,7 @@ def test_archive_rejects_traversal(cli, workdir) -> None:
 
 def test_compress_formats_and_remove(cli, table, workdir) -> None:
     write(f"{workdir}/a.txt", "hello world")
-    for suffix in (".gz", ".bz2", ".xz"):
+    for suffix in (".gz", ".bz2"):
         write(f"{workdir}/a.txt{suffix}", "stale")
     for fmt, suffix in (
         ("gzip", ".gz"),

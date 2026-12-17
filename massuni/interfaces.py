@@ -36,13 +36,9 @@ def _parse_ifconfig(text: str) -> list[dict[str, Any]]:
         elif current is not None:
             line = raw.strip()
             if line.startswith("ether ") or line.startswith("lladdr "):
-                parts = line.split()
-                if len(parts) >= 2:
-                    current["mac"] = parts[1]
+                current["mac"] = line.split()[1]
             elif line.startswith("inet ") or line.startswith("inet6 "):
-                parts = line.split()
-                if len(parts) >= 2:
-                    current["addresses"].append(parts[1])
+                current["addresses"].append(line.split()[1])
             elif line.startswith("status:"):
                 status = line.split(":", 1)[1].strip().lower()
                 if status and status != "active":

@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -243,9 +244,9 @@ def run_real_pipe(steps: list[tuple[str, list[str]]]) -> str:
     assert procs[-1].returncode == EXIT_SUCCESS, err
     for proc in procs[:-1]:
         proc.wait(timeout=30)
-        stderr = proc.stderr.read() if proc.stderr else b""
-        if proc.stderr:
-            proc.stderr.close()
+        stderr_pipe = cast(Any, proc.stderr)
+        stderr = stderr_pipe.read()
+        stderr_pipe.close()
         assert proc.returncode == EXIT_SUCCESS, stderr
     return out.decode("utf-8")
 

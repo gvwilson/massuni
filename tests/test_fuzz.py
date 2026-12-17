@@ -352,6 +352,7 @@ def test_fuzz_sort_order(cli, table) -> None:
 def test_fuzz_unique_rows(cli, table) -> None:
     values = [int(value) for value in fuzz_pool(SMALL_INT_SPEC)]
     rows = [{"a": values[index % len(values)], "b": index % 2} for index in range(6)]
+    rows.append({"a": rows[0]["a"], "b": 0})
     code, out, err = cli("unique", stdin=wire(rows))
     assert code == EXIT_SUCCESS and err == ""
     expected_rows = []
@@ -390,6 +391,7 @@ def test_fuzz_unique_rows(cli, table) -> None:
 def test_fuzz_group_rows(cli, table) -> None:
     values = [int(value) for value in fuzz_pool(SMALL_INT_SPEC)]
     rows = [{"a": values[index % len(values)], "i": index} for index in range(6)]
+    rows.append({"a": rows[0]["a"], "i": len(rows)})
     code, out, err = cli("group", ["a"], stdin=wire(rows))
     assert code == EXIT_SUCCESS and err == ""
     expected: list[dict[str, Any]] = []

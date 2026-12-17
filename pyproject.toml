@@ -17,6 +17,9 @@ dev = [
     "zensical",
 ]
 
+[tool.coverage.run]
+branch = true
+
 [tool.poe.tasks]
 format = { cmd = "ruff format .", help = "Reformat code with ruff" }
 format-check = { cmd = "ruff format --check .", help = "Check code formatting with ruff without changing files" }
