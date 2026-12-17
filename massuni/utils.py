@@ -387,9 +387,33 @@ def parser(description: str | None = None) -> argparse.ArgumentParser:
         help="ask before each destructive or overwriting action",
     )
     argument_parser.add_argument(
+        "--because",
+        metavar="TEXT",
+        help="record why this command is in the pipeline (ignored)",
+    )
+    argument_parser.add_argument(
         "--version", action="version", version=f"%(prog)s {VERSION}"
     )
     return argument_parser
+
+
+def strip_because(argv: Sequence[str]) -> list[str]:
+    """Remove --because TEXT / --because=TEXT annotations from argv."""
+    kept: list[str] = []
+    index = 0
+    while index < len(argv):
+        token = argv[index]
+        if token == "--because":
+            if index + 1 >= len(argv):
+                raise DataError("--because requires an argument")
+            index += 2
+            continue
+        if token.startswith("--because="):
+            index += 1
+            continue
+        kept.append(token)
+        index += 1
+    return kept
 
 
 class _SchemaAction(argparse.Action):

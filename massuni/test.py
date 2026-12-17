@@ -165,7 +165,7 @@ class _TestParser:
 
 @utils.entry_point
 def main() -> int:
-    raw = list(sys.argv[1:])
+    raw = utils.strip_because(sys.argv[1:])
     if "--help" in raw:
         print(__doc__)
         return utils.EXIT_SUCCESS

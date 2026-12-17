@@ -14,7 +14,7 @@ from . import utils
 
 @utils.entry_point
 def main() -> int:
-    args = sys.argv[1:]
+    args = utils.strip_because(sys.argv[1:])
     if not args or args[0] in ("--help", "-h"):
         print(__doc__)
         return utils.EXIT_SUCCESS
