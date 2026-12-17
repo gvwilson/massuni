@@ -20,7 +20,8 @@ SCHEMA = [
 ]
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     utils.add_schema_flag(parser)
     args = parser.parse_args()
@@ -37,10 +38,6 @@ def _main() -> int:
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

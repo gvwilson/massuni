@@ -18,7 +18,8 @@ SCHEMA = [
 ]
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument(
         "--string", action="store_true", help="emit the whole file as one string"
@@ -58,10 +59,6 @@ def _main() -> int:
         rows = [{"line": number, "text": line} for number, line in indexed]
         utils.emit(rows, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

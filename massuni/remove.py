@@ -17,7 +17,8 @@ SCHEMA = [
 ]
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument("paths", nargs="+", help="paths to remove")
@@ -46,10 +47,6 @@ def _main() -> int:
     removed = utils.maybe_reverse(removed, args.reverse)
     utils.emit(removed, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

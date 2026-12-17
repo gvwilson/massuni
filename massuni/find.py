@@ -57,7 +57,8 @@ def _walk(path: str, args: Any, out: list[dict[str, Any]]) -> None:
             _walk(os.path.join(path, name), args, out)
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument("--name", help="glob pattern to match basenames against")
     parser.add_argument(
@@ -74,10 +75,6 @@ def _main() -> int:
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

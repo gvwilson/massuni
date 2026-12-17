@@ -16,7 +16,8 @@ import sys
 from . import utils
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument("--nice", type=int, help="scheduling niceness value")
     parser.add_argument(
@@ -64,10 +65,6 @@ def _main() -> int:
     if code < 0:
         return utils.EXIT_SIGNAL_BASE + (-code)
     return code
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

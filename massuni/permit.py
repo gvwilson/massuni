@@ -84,7 +84,8 @@ def _expand(paths: list[str], recursive: bool) -> list[str]:
     return targets
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     utils.add_schema_flag(parser, utils.schema_rows(SCHEMA))
     parser.add_argument("--mode", help="permission bits in octal, e.g. 644")
@@ -119,10 +120,6 @@ def _main() -> int:
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

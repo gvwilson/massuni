@@ -14,6 +14,7 @@ import ast
 import bz2
 import csv
 import datetime
+import functools
 import gzip
 import io
 import json
@@ -519,6 +520,16 @@ def run_tool(main: Callable[[], int | None]) -> None:
         print(f"{prog}: {detail}", file=sys.stderr)
         raise SystemExit(EXIT_ERROR)
     raise SystemExit(EXIT_SUCCESS if code is None else code)
+
+
+def entry_point(fn: Callable[[], int | None]) -> Callable[[], None]:
+    """Wrap a tool's main function for console-script and module entry."""
+
+    @functools.wraps(fn)
+    def wrapped() -> None:
+        run_tool(fn)
+
+    return wrapped
 
 
 # ---------------------------------------------------------------------------

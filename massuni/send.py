@@ -13,7 +13,8 @@ import subprocess
 from . import utils
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument("--user", help="remote user name")
     parser.add_argument("--port", type=int, help="remote port")
@@ -39,10 +40,6 @@ def _main() -> int:
     except FileNotFoundError as exc:
         raise utils.ToolError("required command not found: scp") from exc
     return proc.returncode
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

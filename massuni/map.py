@@ -14,7 +14,8 @@ from . import utils
 _ASSIGNMENT = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*(.+)$", re.DOTALL)
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     utils.add_schema_flag(parser)
     parser.add_argument(
@@ -52,10 +53,6 @@ def _main() -> int:
         return utils.EXIT_SUCCESS
     utils.emit(out, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

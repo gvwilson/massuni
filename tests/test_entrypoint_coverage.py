@@ -66,7 +66,9 @@ def test_dispatcher_returns_success(
 
     monkeypatch.setattr(module.importlib, "import_module", fake_import)
     monkeypatch.setattr(sys, "argv", [command, "json"])
-    assert module._main() == utils.EXIT_SUCCESS
+    with pytest.raises(SystemExit) as excinfo:
+        module.main()
+    assert excinfo.value.code == utils.EXIT_SUCCESS
     assert imported == [f"massuni.{command}_json"]
     assert sys.argv == [command, "json"]
 

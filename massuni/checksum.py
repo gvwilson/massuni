@@ -29,7 +29,8 @@ def _digest(path: str, algorithm: str) -> str:
     return hasher.hexdigest()
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument(
         "--algorithm", default="sha256", help="hash algorithm name (default sha256)"
@@ -59,10 +60,6 @@ def _main() -> int:
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

@@ -11,17 +11,14 @@ import sys
 from . import utils
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     args = parser.parse_args()
     data = utils.read_stdin()
     if not args.quiet:
         sys.stdout.write(utils.to_csv_text(data))
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

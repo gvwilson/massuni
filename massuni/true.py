@@ -10,15 +10,12 @@ from __future__ import annotations
 from . import utils
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument("args", nargs="*", help="ignored")
     parser.parse_known_args()
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

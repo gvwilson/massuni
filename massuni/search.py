@@ -44,7 +44,8 @@ def _iter_targets(paths: list[str], recursive: bool) -> Iterator[tuple[str, str]
             yield path, utils.read_file_text(path)
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument(
         "--literal", action="store_true", help="treat the pattern as literal text"
@@ -83,10 +84,6 @@ def _main() -> int:
     rows = utils.maybe_reverse(rows, args.reverse)
     utils.emit(rows, quiet=args.quiet, human=args.human)
     return utils.EXIT_SUCCESS if rows else utils.EXIT_FAILURE
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

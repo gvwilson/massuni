@@ -12,7 +12,8 @@ import sys
 from . import utils
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     args = sys.argv[1:]
     if not args or args[0] in ("--help", "-h"):
         print(__doc__)
@@ -33,10 +34,6 @@ def _main() -> int:
     finally:
         sys.argv = saved
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

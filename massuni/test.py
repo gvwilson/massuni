@@ -163,7 +163,8 @@ class _TestParser:
         return token
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     raw = list(sys.argv[1:])
     if "--help" in raw:
         print(__doc__)
@@ -179,10 +180,6 @@ def _main() -> int:
     if parser.peek() is not None:
         raise utils.DataError(f"unexpected token in test expression: {parser.peek()}")
     return utils.EXIT_SUCCESS if result else utils.EXIT_FAILURE
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":

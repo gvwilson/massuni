@@ -12,7 +12,8 @@ import sys
 from . import utils
 
 
-def _main() -> int:
+@utils.entry_point
+def main() -> int:
     parser = utils.parser(__doc__)
     parser.add_argument("--field", help="field to write, one value per line")
     args = parser.parse_args()
@@ -20,10 +21,6 @@ def _main() -> int:
     if not args.quiet:
         sys.stdout.write(utils.to_plain_text(data, field=args.field))
     return utils.EXIT_SUCCESS
-
-
-def main() -> None:
-    utils.run_tool(_main)
 
 
 if __name__ == "__main__":
