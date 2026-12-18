@@ -1,0 +1,75 @@
+# Commands
+
+> Reference pages for the massuni command-line tools.
+
+- [`archive`](archive.md) — Create, extract, or list tar and zip archives as typed records.
+- [`calc`](calc.md) — Evaluate an arithmetic expression and emit a typed numeric scalar.
+- [`checksum`](checksum.md) — Hash files and emit path, algorithm, and digest records.
+- [`compress`](compress.md) — Compress files into gzip, bzip2, xz, or zip format.
+- [`connect`](connect.md) — Open an SSH session to a host by replacing the process with `ssh`.
+- [`connections`](connections.md) — List active network connections as typed protocol, address, and state records.
+- [`copy`](copy.md) — Copy files or directories to a destination and emit copied paths.
+- [`count`](count.md) — Count rows in a typed table or count distinct values of a field.
+- [`create`](create.md) — Create empty files, directories, or temporary paths.
+- [`echo`](echo.md) — Join arguments into one typed string scalar.
+- [`environment`](environment.md) — List environment variables as a typed table of name and value records.
+- [`expand`](expand.md) — Decompress gzip, bzip2, xz, or zip files and emit expanded paths.
+- [`expr`](expr.md) — Evaluate an expression and emit its typed scalar value.
+- [`false`](false.md) — Exit with failure status and no output.
+- [`fetch`](fetch.md) — Fetch a URL and emit its response as a scalar or metadata table.
+- [`filter`](filter.md) — Keep rows of a typed table whose predicate expression is true.
+- [`find`](find.md) — Walk a directory tree and emit path, type, size, and modification records.
+- [`flatten`](flatten.md) — Unnest list or dictionary fields from a table into rows or dotted columns.
+- [`from`](from.md) — Dispatch `from <format>` to the matching parser and emit typed data.
+- [`from-csv`](from-csv.md) — Parse CSV text into a typed table of string records.
+- [`from-json`](from-json.md) — Parse JSON text into typed table or scalar data.
+- [`go`](go.md) — Resolve a directory path to a canonical absolute path for `cd`.
+- [`group`](group.md) — Group rows of a typed table by a field and emit grouped records.
+- [`head`](head.md) — Take the first N rows of a typed table.
+- [`help`](help.md) — List the available tools and their descriptions, or show one tool's documentation.
+- [`interfaces`](interfaces.md) — List network interfaces and their addresses as typed records.
+- [`join`](join.md) — Join a typed table from stdin with another table file on a key field.
+- [`link`](link.md) — Create a hard or symbolic link to a target path.
+- [`list`](list.md) — List files and directories as typed records with metadata.
+- [`logged-in`](logged-in.md) — List users and sessions currently logged in as typed records.
+- [`lookup`](lookup.md) — Resolve a host name into DNS records as typed name, type, and value rows.
+- [`map`](map.md) — Compute a new field for each row of a typed table.
+- [`max`](max.md) — Emit the largest numeric value of a field as a scalar.
+- [`mean`](mean.md) — Emit the average numeric value of a field as a scalar.
+- [`min`](min.md) — Emit the smallest numeric value of a field as a scalar.
+- [`monitor`](monitor.md) — Take a snapshot of running processes ordered by CPU usage.
+- [`mounts`](mounts.md) — List mounted filesystems as device, mountpoint, type, and options records.
+- [`move`](move.md) — Move or rename files and directories and emit destination paths.
+- [`permit`](permit.md) — Change mode, owner, or group of paths and emit resulting permissions.
+- [`processes`](processes.md) — List running processes as typed records with pid, user, CPU, memory, and command.
+- [`reach`](reach.md) — Test whether a host responds to ping and emit one reachability record.
+- [`read`](read.md) — Read a file as typed line records or as one string scalar.
+- [`remove`](remove.md) — Remove files and directories and emit removed paths.
+- [`replace`](replace.md) — Substitute regular-expression matches in string fields of a typed table.
+- [`resolve`](resolve.md) — Resolve a path to its canonical form and immediate symlink target.
+- [`run`](run.md) — Run a command with niceness, a timeout, or in a detached session.
+- [`schema`](schema.md) — Report the fields and inferred types of typed data from stdin.
+- [`search`](search.md) — Find lines matching a regular expression in files or stdin.
+- [`select`](select.md) — Keep named columns from a typed table in the requested order.
+- [`send`](send.md) — Copy files to or from a remote host using `scp`.
+- [`seq`](seq.md) — Emit an inclusive numeric sequence as a typed table of value records.
+- [`signal`](signal.md) — Send a signal to processes by pid or executable name.
+- [`sleep`](sleep.md) — Pause for a number of seconds and produce no output.
+- [`sort`](sort.md) — Sort rows of a typed table by named fields.
+- [`space`](space.md) — Report filesystem sizes and free space as typed records.
+- [`sum`](sum.md) — Total the numeric values of a field as a scalar.
+- [`system`](system.md) — Report basic system information as one typed record.
+- [`tail`](tail.md) — Take the last N rows of a typed table.
+- [`test`](test.md) — Evaluate a file, string, or numeric condition and set the exit status.
+- [`time`](time.md) — Report the current time as local time, UTC, and Unix epoch.
+- [`to`](to.md) — Dispatch `to <format>` to a serializer such as JSON, CSV, table, or plain text.
+- [`to-csv`](to-csv.md) — Serialize typed data from stdin as CSV text.
+- [`to-json`](to-json.md) — Serialize typed data from stdin as a JSON document.
+- [`to-plain`](to-plain.md) — Serialize typed data as one field value per line.
+- [`to-table`](to-table.md) — Render typed data as an aligned human-readable table.
+- [`trace`](trace.md) — Trace the network route to a host and emit one record per hop.
+- [`true`](true.md) — Exit with success status and no output.
+- [`unique`](unique.md) — Drop duplicate rows from a typed table while keeping first occurrences.
+- [`usage`](usage.md) — Report recursive size and file counts for paths as typed records.
+- [`user`](user.md) — Report the current user's identity and group memberships.
+- [`which`](which.md) — Locate executables on PATH and emit name and path records.

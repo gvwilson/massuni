@@ -1,0 +1,446 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+      
+        <link rel="prev" href="./..">
+      
+      
+        <link rel="next" href="../api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Commands - massuni</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="massuni" class="md-header__button md-logo" aria-label="massuni" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            massuni
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Commands
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="massuni" class="md-nav__button md-logo" aria-label="massuni" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    massuni
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commands
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="commands">Commands</h1>
+<blockquote>
+<p>Reference pages for the massuni command-line tools.</p>
+</blockquote>
+<ul>
+<li><a href="archive/"><code>archive</code></a> — Create, extract, or list tar and zip archives as typed records.</li>
+<li><a href="calc/"><code>calc</code></a> — Evaluate an arithmetic expression and emit a typed numeric scalar.</li>
+<li><a href="checksum/"><code>checksum</code></a> — Hash files and emit path, algorithm, and digest records.</li>
+<li><a href="compress/"><code>compress</code></a> — Compress files into gzip, bzip2, xz, or zip format.</li>
+<li><a href="connect/"><code>connect</code></a> — Open an SSH session to a host by replacing the process with <code>ssh</code>.</li>
+<li><a href="connections/"><code>connections</code></a> — List active network connections as typed protocol, address, and state records.</li>
+<li><a href="copy/"><code>copy</code></a> — Copy files or directories to a destination and emit copied paths.</li>
+<li><a href="count/"><code>count</code></a> — Count rows in a typed table or count distinct values of a field.</li>
+<li><a href="create/"><code>create</code></a> — Create empty files, directories, or temporary paths.</li>
+<li><a href="echo/"><code>echo</code></a> — Join arguments into one typed string scalar.</li>
+<li><a href="environment/"><code>environment</code></a> — List environment variables as a typed table of name and value records.</li>
+<li><a href="expand/"><code>expand</code></a> — Decompress gzip, bzip2, xz, or zip files and emit expanded paths.</li>
+<li><a href="expr/"><code>expr</code></a> — Evaluate an expression and emit its typed scalar value.</li>
+<li><a href="false/"><code>false</code></a> — Exit with failure status and no output.</li>
+<li><a href="fetch/"><code>fetch</code></a> — Fetch a URL and emit its response as a scalar or metadata table.</li>
+<li><a href="filter/"><code>filter</code></a> — Keep rows of a typed table whose predicate expression is true.</li>
+<li><a href="find/"><code>find</code></a> — Walk a directory tree and emit path, type, size, and modification records.</li>
+<li><a href="flatten/"><code>flatten</code></a> — Unnest list or dictionary fields from a table into rows or dotted columns.</li>
+<li><a href="from/"><code>from</code></a> — Dispatch <code>from &lt;format&gt;</code> to the matching parser and emit typed data.</li>
+<li><a href="from-csv/"><code>from-csv</code></a> — Parse CSV text into a typed table of string records.</li>
+<li><a href="from-json/"><code>from-json</code></a> — Parse JSON text into typed table or scalar data.</li>
+<li><a href="go/"><code>go</code></a> — Resolve a directory path to a canonical absolute path for <code>cd</code>.</li>
+<li><a href="group/"><code>group</code></a> — Group rows of a typed table by a field and emit grouped records.</li>
+<li><a href="head/"><code>head</code></a> — Take the first N rows of a typed table.</li>
+<li><a href="help/"><code>help</code></a> — List the available tools and their descriptions, or show one tool's documentation.</li>
+<li><a href="interfaces/"><code>interfaces</code></a> — List network interfaces and their addresses as typed records.</li>
+<li><a href="join/"><code>join</code></a> — Join a typed table from stdin with another table file on a key field.</li>
+<li><a href="link/"><code>link</code></a> — Create a hard or symbolic link to a target path.</li>
+<li><a href="list/"><code>list</code></a> — List files and directories as typed records with metadata.</li>
+<li><a href="logged-in/"><code>logged-in</code></a> — List users and sessions currently logged in as typed records.</li>
+<li><a href="lookup/"><code>lookup</code></a> — Resolve a host name into DNS records as typed name, type, and value rows.</li>
+<li><a href="map/"><code>map</code></a> — Compute a new field for each row of a typed table.</li>
+<li><a href="max/"><code>max</code></a> — Emit the largest numeric value of a field as a scalar.</li>
+<li><a href="mean/"><code>mean</code></a> — Emit the average numeric value of a field as a scalar.</li>
+<li><a href="min/"><code>min</code></a> — Emit the smallest numeric value of a field as a scalar.</li>
+<li><a href="monitor/"><code>monitor</code></a> — Take a snapshot of running processes ordered by CPU usage.</li>
+<li><a href="mounts/"><code>mounts</code></a> — List mounted filesystems as device, mountpoint, type, and options records.</li>
+<li><a href="move/"><code>move</code></a> — Move or rename files and directories and emit destination paths.</li>
+<li><a href="permit/"><code>permit</code></a> — Change mode, owner, or group of paths and emit resulting permissions.</li>
+<li><a href="processes/"><code>processes</code></a> — List running processes as typed records with pid, user, CPU, memory, and command.</li>
+<li><a href="reach/"><code>reach</code></a> — Test whether a host responds to ping and emit one reachability record.</li>
+<li><a href="read/"><code>read</code></a> — Read a file as typed line records or as one string scalar.</li>
+<li><a href="remove/"><code>remove</code></a> — Remove files and directories and emit removed paths.</li>
+<li><a href="replace/"><code>replace</code></a> — Substitute regular-expression matches in string fields of a typed table.</li>
+<li><a href="resolve/"><code>resolve</code></a> — Resolve a path to its canonical form and immediate symlink target.</li>
+<li><a href="run/"><code>run</code></a> — Run a command with niceness, a timeout, or in a detached session.</li>
+<li><a href="schema/"><code>schema</code></a> — Report the fields and inferred types of typed data from stdin.</li>
+<li><a href="search/"><code>search</code></a> — Find lines matching a regular expression in files or stdin.</li>
+<li><a href="select/"><code>select</code></a> — Keep named columns from a typed table in the requested order.</li>
+<li><a href="send/"><code>send</code></a> — Copy files to or from a remote host using <code>scp</code>.</li>
+<li><a href="seq/"><code>seq</code></a> — Emit an inclusive numeric sequence as a typed table of value records.</li>
+<li><a href="signal/"><code>signal</code></a> — Send a signal to processes by pid or executable name.</li>
+<li><a href="sleep/"><code>sleep</code></a> — Pause for a number of seconds and produce no output.</li>
+<li><a href="sort/"><code>sort</code></a> — Sort rows of a typed table by named fields.</li>
+<li><a href="space/"><code>space</code></a> — Report filesystem sizes and free space as typed records.</li>
+<li><a href="sum/"><code>sum</code></a> — Total the numeric values of a field as a scalar.</li>
+<li><a href="system/"><code>system</code></a> — Report basic system information as one typed record.</li>
+<li><a href="tail/"><code>tail</code></a> — Take the last N rows of a typed table.</li>
+<li><a href="test/"><code>test</code></a> — Evaluate a file, string, or numeric condition and set the exit status.</li>
+<li><a href="time/"><code>time</code></a> — Report the current time as local time, UTC, and Unix epoch.</li>
+<li><a href="to/"><code>to</code></a> — Dispatch <code>to &lt;format&gt;</code> to a serializer such as JSON, CSV, table, or plain text.</li>
+<li><a href="to-csv/"><code>to-csv</code></a> — Serialize typed data from stdin as CSV text.</li>
+<li><a href="to-json/"><code>to-json</code></a> — Serialize typed data from stdin as a JSON document.</li>
+<li><a href="to-plain/"><code>to-plain</code></a> — Serialize typed data as one field value per line.</li>
+<li><a href="to-table/"><code>to-table</code></a> — Render typed data as an aligned human-readable table.</li>
+<li><a href="trace/"><code>trace</code></a> — Trace the network route to a host and emit one record per hop.</li>
+<li><a href="true/"><code>true</code></a> — Exit with success status and no output.</li>
+<li><a href="unique/"><code>unique</code></a> — Drop duplicate rows from a typed table while keeping first occurrences.</li>
+<li><a href="usage/"><code>usage</code></a> — Report recursive size and file counts for paths as typed records.</li>
+<li><a href="user/"><code>user</code></a> — Report the current user's identity and group memberships.</li>
+<li><a href="which/"><code>which</code></a> — Locate executables on PATH and emit name and path records.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":[],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>
